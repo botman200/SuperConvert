@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniConvert Studio v2.00 — Dark Freeware Media &amp; Text Converter</title>
+  <title>SuperConvert — browser only file converter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -16,7 +16,7 @@
   <script src="https://unpkg.com/turndown/dist/turndown.js"></script>
   <!-- js-yaml for YAML <-> JSON -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
-  <!-- gif.js for GIF89a support with built-in LZW fallback -->
+  <!-- gif.js for GIF89a support -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
   <style>
@@ -37,10 +37,14 @@
 
     * {
       box-sizing: border-box;
-      border-radius: 0px !important; /* Strict 0px Web 1.0 sharp corners */
+      border-radius: 0px !important;
     }
 
-    body {
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
       background-color: var(--bg-outer);
       background-image:
         linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
@@ -49,9 +53,6 @@
       color: var(--text-main);
       font-family: Verdana, Tahoma, "MS Sans Serif", sans-serif;
       font-size: 12px;
-      margin: 0;
-      padding: 8px;
-      min-height: 100vh;
       overflow-x: hidden;
     }
 
@@ -59,52 +60,42 @@
       font-family: "Courier New", Courier, monospace !important;
     }
 
-    /* Chunky Dark Windows Classic / Winamp Window Frame */
-    .xp-window {
-      background-color: var(--bg-panel);
-      border: 3px outset var(--bevel-light);
-      box-shadow: 6px 6px 0px #000000;
+    /* Fullscreen Web Header Banner */
+    .web-header {
+      background: linear-gradient(180deg, #1F2942 0%, #141824 100%);
+      border-bottom: 3px outset var(--bevel-light);
     }
 
-    .xp-titlebar {
-      background: #1B243B;
-      border-bottom: 2px solid var(--bevel-dark);
-      color: #FFFFFF;
-      padding: 5px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      user-select: none;
-    }
-
-    /* Title bar caption buttons */
-    .xp-win-btn {
-      width: 22px;
-      height: 20px;
-      font-family: "Courier New", monospace;
-      font-weight: bold;
+    .web-marquee {
+      background-color: #0D0F14;
+      border-bottom: 2px inset var(--bevel-light);
+      color: var(--accent-green);
+      font-family: "Courier New", Courier, monospace;
       font-size: 12px;
-      color: #E6E9F0;
-      background-color: var(--bg-panel-alt);
-      border: 2px outset var(--bevel-light);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      padding: 4px 0;
+      overflow: hidden;
+      white-space: nowrap;
     }
-    .xp-win-btn:active {
-      border-style: inset;
-      transform: translate(1px, 1px);
+
+    .web-marquee-inner {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee-scroll 26s linear infinite;
     }
-    .xp-win-btn-close {
-      background-color: #5C1D24;
-      color: #FFD6D6;
+
+    .web-marquee:hover .web-marquee-inner {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee-scroll {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-100%, 0); }
     }
 
     /* Classic 3D Outset & Inset Beveled Wells */
     .xp-raised {
       background-color: var(--bg-panel);
-      border: 2px outset var(--bevel-light);
+      border: 3px outset var(--bevel-light);
     }
 
     .xp-sunken {
@@ -118,7 +109,7 @@
       border: 3px inset var(--bevel-light);
     }
 
-    /* Chunky Beginner-Friendly 3D Beveled Push Buttons */
+    /* Chunky 3D Beveled Push Buttons */
     .xp-btn {
       background-color: var(--bg-panel-alt);
       border: 3px outset var(--bevel-light);
@@ -171,7 +162,7 @@
       transform: translate(1px, 1px);
     }
 
-    /* Clunky Folder Tabs */
+    /* Full-Width Web Navigation Tabs */
     .xp-tab {
       background-color: #1C1F27;
       border-top: 3px outset var(--bevel-light);
@@ -179,7 +170,7 @@
       border-right: 3px outset var(--bevel-light);
       border-bottom: 2px solid var(--bevel-light);
       color: var(--text-muted);
-      padding: 7px 14px;
+      padding: 8px 14px;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
@@ -199,8 +190,8 @@
       border-top: 3px outset #7AA2F7;
       border-bottom: 3px solid var(--bg-panel);
       color: var(--accent-amber);
-      padding-top: 8px;
-      padding-bottom: 8px;
+      padding-top: 9px;
+      padding-bottom: 9px;
       z-index: 10;
     }
 
@@ -209,10 +200,10 @@
       border: 3px outset var(--bevel-light);
     }
 
-    /* Visible Groove Fieldsets & Beginner Step Badges */
+    /* Visible Groove Fieldsets & Step Badges */
     .xp-group {
       border: 2px groove var(--bevel-light);
-      padding: 10px 10px 10px 10px;
+      padding: 10px;
       margin: 0;
       background-color: rgba(18, 20, 26, 0.35);
     }
@@ -310,40 +301,21 @@
       transition: width 0.15s linear;
     }
 
-    /* Classic Menu Bar Dropdowns */
-    .xp-menu-item {
-      padding: 4px 10px;
-      cursor: pointer;
-      position: relative;
-      user-select: none;
-      color: var(--text-main);
-    }
-    .xp-menu-item:hover {
-      background-color: #2B4C7E;
-      color: #FFFFFF;
-    }
-    .xp-dropdown {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      min-width: 215px;
-      background-color: var(--bg-panel);
-      border: 3px outset var(--bevel-light);
-      box-shadow: 4px 4px 0px #000000;
-      z-index: 60;
-      color: var(--text-main);
-      padding: 2px;
-    }
-    .xp-dropdown-row {
-      padding: 5px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .retro-link {
+      color: #7AA2F7;
+      text-decoration: underline;
       cursor: pointer;
     }
-    .xp-dropdown-row:hover {
-      background-color: #2B4C7E;
-      color: #FFFFFF;
+    .retro-link:hover {
+      color: #39FF14;
+    }
+
+    .retro-hr {
+      border: 0;
+      height: 4px;
+      border-top: 2px solid #0B0C10;
+      border-bottom: 2px solid #4A5063;
+      margin: 8px 0;
     }
 
     @keyframes blink-led {
@@ -355,861 +327,854 @@
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-start">
+<body class="flex flex-col min-h-screen w-full">
 
-  <!-- Retro Notification Balloon Container -->
-  <div id="toast-container" class="fixed bottom-10 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Retro Notification Toast Container -->
+  <div id="toast-container" class="fixed bottom-12 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Main Desktop Application Window -->
-  <div id="main-app-window" class="xp-window w-full max-w-6xl flex flex-col my-1">
-
-    <!-- 1. Dark Classic Title Bar -->
-    <div class="xp-titlebar">
-      <div class="flex items-center gap-2">
-        <div class="w-4 h-4 bg-[#39FF14] border-2 border-outset border-white flex items-center justify-center">
-          <div class="w-1.5 h-1.5 bg-black"></div>
+  <!-- 1. Full-Width Website Header Banner -->
+  <header class="web-header w-full px-3 sm:px-6 py-3">
+    <div class="w-full flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 bg-[#111319] border-3 border-outset border-[#7AA2F7] flex items-center justify-center shrink-0">
+          <span class="font-mono-retro font-bold text-[18px] text-[#39FF14]">SC</span>
         </div>
-        <span class="font-bold text-[12px] tracking-wide font-mono-retro">OMNICONVERT_STUDIO_V2.EXE — [DARK FREEWARE EDITION]</span>
-      </div>
-      <div class="flex items-center gap-1">
-        <button type="button" onclick="showToast('Minimized to virtual taskbar (simulated).', 'info')" title="Minimize" class="xp-win-btn">_</button>
-        <button type="button" onclick="toggleWindowMaximize()" title="Maximize / Restore" class="xp-win-btn">[]</button>
-        <button type="button" onclick="showToast('Single-page mode active: close button disabled.', 'info')" title="Close" class="xp-win-btn xp-win-btn-close">X</button>
-      </div>
-    </div>
-
-    <!-- 2. Classic Menu Bar -->
-    <div class="bg-[#1C1F27] border-b-2 border-[#0B0C10] px-1 py-0.5 flex items-center justify-between text-[11px]">
-      <div class="flex items-center">
-        <!-- File Menu -->
-        <div class="xp-menu-item" onclick="toggleMenu('menu-file')">
-          <u>F</u>ile
-          <div id="menu-file" class="xp-dropdown hidden" onclick="event.stopPropagation()">
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('image'); document.getElementById('img-input').click()">
-              <span>Open Image File...</span><span class="text-[#A0A8BD]">Ctrl+I</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('video'); document.getElementById('vid-input').click()">
-              <span>Open Video File...</span><span class="text-[#A0A8BD]">Ctrl+V</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('audio'); document.getElementById('aud-input').click()">
-              <span>Open Audio File...</span><span class="text-[#A0A8BD]">Ctrl+A</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('text'); document.getElementById('txt-file-input').click()">
-              <span>Open Text / Doc...</span><span class="text-[#A0A8BD]">Ctrl+T</span>
-            </div>
-            <div class="border-t-2 border-[#323746] my-1"></div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); location.reload()">
-              <span>Reset All Studios</span><span>F5</span>
-            </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="ui-site-title" class="text-[20px] sm:text-[24px] font-bold tracking-wider text-[#FFFFFF] font-mono-retro m-0 leading-none">
+              SUPERCONVERT
+            </h1>
+            <span class="xp-raised px-2 py-0.5 text-[10px] font-mono-retro text-[#39FF14]">BROWSER ONLY</span>
           </div>
-        </div>
-
-        <!-- Edit Menu -->
-        <div class="xp-menu-item" onclick="toggleMenu('menu-edit')">
-          <u>E</u>dit
-          <div id="menu-edit" class="xp-dropdown hidden" onclick="event.stopPropagation()">
-            <div class="xp-dropdown-row" onclick="closeMenus(); resetImageCrop()">
-              <span>Reset Image Crop</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); resetVideoFilters()">
-              <span>Reset Video Filters</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); resetAudioEffects()">
-              <span>Reset Audio DSP</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); copyConvertedText()">
-              <span>Copy Output Text</span><span>Ctrl+C</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- View / Studios Menu -->
-        <div class="xp-menu-item" onclick="toggleMenu('menu-view')">
-          <u>V</u>iew
-          <div id="menu-view" class="xp-dropdown hidden" onclick="event.stopPropagation()">
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('image')"><span>[1] Image Studio</span></div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('video')"><span>[2] Video Studio</span></div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('audio')"><span>[3] Audio Studio</span></div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('text')"><span>[4] Text &amp; Docs</span></div>
-          </div>
-        </div>
-
-        <!-- Tools / Samples Menu -->
-        <div class="xp-menu-item" onclick="toggleMenu('menu-tools')">
-          <u>T</u>ools
-          <div id="menu-tools" class="xp-dropdown hidden" onclick="event.stopPropagation()">
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('image'); loadSampleImage()">
-              <span>Load Demo Bitmap</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('video'); generateSampleVideo()">
-              <span>Generate 4s Demo Video</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('audio'); generateSampleAudio()">
-              <span>Synthesize Cmaj7 WAV</span>
-            </div>
-            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('text'); loadTextSample()">
-              <span>Load Sample Markup</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Help Menu -->
-        <div class="xp-menu-item" onclick="toggleMenu('menu-help')">
-          <u>H</u>elp
-          <div id="menu-help" class="xp-dropdown hidden" onclick="event.stopPropagation()">
-            <div class="xp-dropdown-row" onclick="closeMenus(); toggleAboutDialog(true)">
-              <span>About OmniConvert v2.00...</span>
-            </div>
-          </div>
+          <p id="ui-site-tagline" class="text-[11px] sm:text-[12px] text-[#A0A8BD] mt-1">
+            made this cuz normal converter sites have way too many fake download buttons // runs on ur device
+          </p>
         </div>
       </div>
 
-      <!-- Right Retro LED Status -->
-      <div class="hidden sm:flex items-center gap-2 pr-2 font-mono-retro text-[11px] text-[#39FF14]">
-        <span class="inline-block w-2.5 h-2.5 bg-[#39FF14] border border-black retro-blink"></span>
-        <span>OFFLINE ENGINE: ONLINE // NO SERVER UPLOADS</span>
+      <!-- Top Quick Links & Text Customizer Button -->
+      <div class="flex flex-wrap items-center gap-2 text-[11px]">
+        <button type="button" onclick="toggleTextEditorModal(true)" class="xp-btn">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5 text-[#39FF14]"></i>
+          <span>[ edit site text / jokes ]</span>
+        </button>
+        <button type="button" onclick="toggleHelpModal(true)" class="xp-btn">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#7AA2F7]"></i>
+          <span>[ info / faq ]</span>
+        </button>
       </div>
     </div>
+  </header>
 
-    <!-- 3. Chunky Beveled Quick-Action Toolbar -->
-    <div class="bg-[#23262F] border-b-2 border-[#0B0C10] px-2 py-2 flex flex-wrap items-center gap-2">
-      <button type="button" onclick="switchTab('image'); document.getElementById('img-input').click()" class="xp-btn">
-        <i data-lucide="image" class="w-4 h-4 text-[#7AA2F7]"></i>
-        <span>[1] Open Image</span>
-      </button>
-      <button type="button" onclick="switchTab('video'); document.getElementById('vid-input').click()" class="xp-btn">
-        <i data-lucide="film" class="w-4 h-4 text-[#BB9AF7]"></i>
-        <span>[2] Open Video</span>
-      </button>
-      <button type="button" onclick="switchTab('audio'); document.getElementById('aud-input').click()" class="xp-btn">
-        <i data-lucide="volume-2" class="w-4 h-4 text-[#39FF14]"></i>
-        <span>[3] Open Audio</span>
-      </button>
-      <button type="button" onclick="switchTab('text'); document.getElementById('txt-file-input').click()" class="xp-btn">
-        <i data-lucide="file-text" class="w-4 h-4 text-[#FFB86C]"></i>
-        <span>[4] Open Text</span>
-      </button>
-
-      <div class="h-6 w-0.5 bg-[#0B0C10] border-r border-[#4A5063] mx-1"></div>
-
-      <button type="button" onclick="toggleAboutDialog(true)" class="xp-btn">
-        <i data-lucide="help-circle" class="w-4 h-4 text-[#7AA2F7]"></i>
-        <span>Readme / Help</span>
-      </button>
+  <!-- 2. Scrolling Web Marquee -->
+  <div class="web-marquee w-full">
+    <div id="ui-marquee-text" class="web-marquee-inner">
+      *** WELCOME TO SUPERCONVERT *** BROWSER ONLY FILE CONVERTER // NO SIGNUPS // NO FILE SIZE LIMITS // WORKS ON UR LAPTOP OR PHONE // HOSTED ON GITHUB PAGES //
     </div>
+  </div>
 
-    <!-- 4. Folder Tab Strip & Main Workspace Body -->
-    <div class="p-3 bg-[#23262F] flex-1">
-      <!-- Clunky Folder Tabs -->
-      <div class="flex flex-wrap items-end gap-1 pl-1">
+  <!-- 3. Full-Width Main Website Workspace -->
+  <main class="w-full flex-1 px-2 sm:px-5 py-3 flex flex-col">
+
+    <!-- Web Navigation Tab Strip -->
+    <nav class="flex flex-wrap items-end justify-between gap-2 pl-1">
+      <div class="flex flex-wrap items-end gap-1">
         <button type="button" onclick="switchTab('image')" id="tab-btn-image" class="xp-tab active">
           <i data-lucide="image" class="w-4 h-4 text-[#7AA2F7]"></i>
-          <span>IMAGE CONVERTER &amp; CROP</span>
+          <span>[ 1. IMAGE CONVERTER &amp; CROP ]</span>
         </button>
         <button type="button" onclick="switchTab('video')" id="tab-btn-video" class="xp-tab">
           <i data-lucide="film" class="w-4 h-4 text-[#BB9AF7]"></i>
-          <span>VIDEO EDITOR &amp; CROP</span>
+          <span>[ 2. VIDEO EDITOR &amp; CROP ]</span>
         </button>
         <button type="button" onclick="switchTab('audio')" id="tab-btn-audio" class="xp-tab">
           <i data-lucide="audio-waveform" class="w-4 h-4 text-[#39FF14]"></i>
-          <span>AUDIO EDITOR &amp; WAV/MP3</span>
+          <span>[ 3. AUDIO EDITOR &amp; WAV/MP3 ]</span>
         </button>
         <button type="button" onclick="switchTab('text')" id="tab-btn-text" class="xp-tab">
           <i data-lucide="file-code-2" class="w-4 h-4 text-[#FFB86C]"></i>
-          <span>TEXT &amp; DOC TRANSLATOR</span>
+          <span>[ 4. TEXT &amp; DOC TRANSLATOR ]</span>
         </button>
       </div>
 
-      <!-- Main Tab Content Panel -->
-      <div class="xp-tab-pane p-3 sm:p-4">
+      <div class="hidden xl:flex items-center gap-2 pb-1.5 font-mono-retro text-[11px] text-[#39FF14]">
+        <span class="inline-block w-2.5 h-2.5 bg-[#39FF14] border border-black retro-blink"></span>
+        <span>LOCAL MODE ON // NOTHING GETS UPLOADED</span>
+      </div>
+    </nav>
 
-        <!-- ================================================================= -->
-        <!-- 1. IMAGE STUDIO TAB                                               -->
-        <!-- ================================================================= -->
-        <section id="tab-image" class="tab-panel space-y-3">
-          <!-- Beginner Step 1 Upload Box -->
-          <div id="img-dropzone" class="xp-sunken p-8 text-center cursor-pointer hover:bg-[#1D202B]">
-            <input type="file" id="img-input" accept="image/*" class="hidden" />
-            <div class="mb-2">
-              <span class="step-badge">STEP 1</span>
-              <span class="font-bold text-[13px] text-[#FFB86C]">CHOOSE AN IMAGE FILE TO START</span>
-            </div>
-            <p class="text-[12px] text-[#E6E9F0] mt-1">Click anywhere inside this sunken box or drag &amp; drop an image file here.</p>
-            <p class="text-[11px] text-[#A0A8BD] mt-1 font-mono-retro">INPUTS: PNG, JPG, WEBP, GIF, BMP, SVG, ICO // OUTPUTS: PNG, JPG, WEBP, BMP, ICO</p>
-            <div class="mt-4 flex flex-wrap justify-center gap-2">
-              <button type="button" onclick="event.stopPropagation(); document.getElementById('img-input').click()" class="xp-btn xp-btn-primary">
-                [ Browse Computer For Image... ]
-              </button>
-              <button type="button" onclick="event.stopPropagation(); loadSampleImage()" class="xp-btn">
-                [ Load Demo Bitmap (1280x720) ]
-              </button>
+    <!-- Main Full-Width Content Pane -->
+    <div class="xp-tab-pane p-3 sm:p-5 flex-1">
+
+      <!-- ================================================================= -->
+      <!-- 1. IMAGE STUDIO TAB                                               -->
+      <!-- ================================================================= -->
+      <section id="tab-image" class="tab-panel space-y-4">
+        <div id="img-dropzone" class="xp-sunken p-8 sm:p-12 text-center cursor-pointer hover:bg-[#1D202B]">
+          <input type="file" id="img-input" accept="image/*" class="hidden" />
+          <div class="mb-2">
+            <span class="step-badge">STEP 1</span>
+            <span class="font-bold text-[14px] text-[#FFB86C]">DROP A PIC HERE OR CLICK TO PICK ONE</span>
+          </div>
+          <p class="text-[12px] text-[#E6E9F0] mt-1">supports png, jpg, webp, gif, bmp, svg, ico // converts to png, jpg, webp, bmp, ico</p>
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('img-input').click()" class="xp-btn xp-btn-primary">
+              [ pick image from device ]
+            </button>
+            <button type="button" onclick="event.stopPropagation(); loadSampleImage()" class="xp-btn">
+              [ load test pic (1280x720) ]
+            </button>
+          </div>
+        </div>
+
+        <div id="img-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 flex flex-col gap-3">
+            <fieldset class="xp-group space-y-2.5">
+              <legend><span class="step-badge">STEP 2</span> CROP &amp; FRAME UR PIC</legend>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="font-bold mr-1 text-[#FFB86C]">ratio:</span>
+                  <button type="button" onclick="setImageCropRatio('free')" data-ratio="free" class="img-ratio-btn xp-btn xp-btn-active">Free</button>
+                  <button type="button" onclick="setImageCropRatio('1:1')" data-ratio="1:1" class="img-ratio-btn xp-btn">1:1</button>
+                  <button type="button" onclick="setImageCropRatio('16:9')" data-ratio="16:9" class="img-ratio-btn xp-btn">16:9</button>
+                  <button type="button" onclick="setImageCropRatio('4:3')" data-ratio="4:3" class="img-ratio-btn xp-btn">4:3</button>
+                  <button type="button" onclick="setImageCropRatio('9:16')" data-ratio="9:16" class="img-ratio-btn xp-btn">9:16</button>
+                  <button type="button" onclick="setImageCropRatio('3:2')" data-ratio="3:2" class="img-ratio-btn xp-btn">3:2</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="resetImageCrop()" class="xp-btn">reset crop</button>
+                  <button type="button" onclick="document.getElementById('img-input').click()" class="xp-btn">swap file</button>
+                </div>
+              </div>
+
+              <div id="img-canvas-container" class="xp-sunken-dark relative w-full h-[360px] sm:h-[450px] checkerboard overflow-hidden flex items-center justify-center select-none touch-none">
+                <canvas id="img-crop-canvas" class="max-w-full max-h-full cursor-crosshair"></canvas>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="xp-raised p-1.5">
+                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP X (PX)</label>
+                  <input type="number" id="img-crop-x" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                </div>
+                <div class="xp-raised p-1.5">
+                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP Y (PX)</label>
+                  <input type="number" id="img-crop-y" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                </div>
+                <div class="xp-raised p-1.5">
+                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP WIDTH</label>
+                  <input type="number" id="img-crop-w" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                </div>
+                <div class="xp-raised p-1.5">
+                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP HEIGHT</label>
+                  <input type="number" id="img-crop-h" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="xp-sunken p-2.5 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-[#A0A8BD] uppercase font-bold">original file</div>
+                  <div id="img-orig-meta" class="font-bold text-[#E6E9F0] mt-0.5">—</div>
+                </div>
+                <span id="img-orig-size" class="xp-raised px-2 py-1 font-mono-retro text-[#FFB86C]">0 KB</span>
+              </div>
+              <div class="xp-sunken p-2.5 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-[#39FF14] uppercase font-bold">new output</div>
+                  <div id="img-out-meta" class="font-bold text-[#FFFFFF] mt-0.5">—</div>
+                </div>
+                <span id="img-out-size" class="xp-raised px-2 py-1 font-mono-retro font-bold text-[#39FF14]">~0 KB</span>
+              </div>
             </div>
           </div>
 
-          <!-- Image Workspace -->
-          <div id="img-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <!-- Left/Center Interactive Canvas Cropper -->
-            <div class="lg:col-span-8 flex flex-col gap-3">
-              <fieldset class="xp-group space-y-2.5">
-                <legend><span class="step-badge">STEP 2</span> CROP &amp; FRAME YOUR IMAGE</legend>
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+            <fieldset class="xp-group space-y-3">
+              <legend><span class="step-badge">STEP 3</span> RESIZE &amp; FORMAT</legend>
 
-                <!-- Aspect Ratio Toolbar -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
-                  <div class="flex flex-wrap items-center gap-1">
-                    <span class="font-bold mr-1 text-[#FFB86C]">Aspect:</span>
-                    <button type="button" onclick="setImageCropRatio('free')" data-ratio="free" class="img-ratio-btn xp-btn xp-btn-active">Free</button>
-                    <button type="button" onclick="setImageCropRatio('1:1')" data-ratio="1:1" class="img-ratio-btn xp-btn">1:1</button>
-                    <button type="button" onclick="setImageCropRatio('16:9')" data-ratio="16:9" class="img-ratio-btn xp-btn">16:9</button>
-                    <button type="button" onclick="setImageCropRatio('4:3')" data-ratio="4:3" class="img-ratio-btn xp-btn">4:3</button>
-                    <button type="button" onclick="setImageCropRatio('9:16')" data-ratio="9:16" class="img-ratio-btn xp-btn">9:16</button>
-                    <button type="button" onclick="setImageCropRatio('3:2')" data-ratio="3:2" class="img-ratio-btn xp-btn">3:2</button>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="resetImageCrop()" class="xp-btn">Reset Crop</button>
-                    <button type="button" onclick="document.getElementById('img-input').click()" class="xp-btn">Change File...</button>
-                  </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[#FFB86C]">output size (px)</span>
+                  <button type="button" id="img-lock-ratio-btn" onclick="toggleImageAspectLock()" class="xp-btn py-1 px-2">
+                    <i data-lucide="lock" class="w-3 h-3"></i> <span>locked</span>
+                  </button>
                 </div>
-
-                <!-- Sunken Canvas Viewport -->
-                <div id="img-canvas-container" class="xp-sunken-dark relative w-full h-[340px] sm:h-[410px] checkerboard overflow-hidden flex items-center justify-center select-none touch-none">
-                  <canvas id="img-crop-canvas" class="max-w-full max-h-full cursor-crosshair"></canvas>
-                </div>
-
-                <!-- Exact Crop Coordinates -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div class="xp-raised p-1.5">
-                    <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP X (PX):</label>
-                    <input type="number" id="img-crop-x" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
-                  </div>
-                  <div class="xp-raised p-1.5">
-                    <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP Y (PX):</label>
-                    <input type="number" id="img-crop-y" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
-                  </div>
-                  <div class="xp-raised p-1.5">
-                    <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP WIDTH:</label>
-                    <input type="number" id="img-crop-w" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
-                  </div>
-                  <div class="xp-raised p-1.5">
-                    <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP HEIGHT:</label>
-                    <input type="number" id="img-crop-h" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- Source vs Output Telemetry -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="xp-sunken p-2.5 flex items-center justify-between">
+                <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <div class="text-[10px] text-[#A0A8BD] uppercase font-bold">Original File Info</div>
-                    <div id="img-orig-meta" class="font-bold text-[#E6E9F0] mt-0.5">—</div>
+                    <label class="block text-[10px] mb-1 text-[#A0A8BD]">width</label>
+                    <input type="number" id="img-out-w" oninput="handleImageDimChange('w')" class="xp-input w-full" />
                   </div>
-                  <span id="img-orig-size" class="xp-raised px-2 py-1 font-mono-retro text-[#FFB86C]">0 KB</span>
-                </div>
-                <div class="xp-sunken p-2.5 flex items-center justify-between">
                   <div>
-                    <div class="text-[10px] text-[#39FF14] uppercase font-bold">New Output Info</div>
-                    <div id="img-out-meta" class="font-bold text-[#FFFFFF] mt-0.5">—</div>
+                    <label class="block text-[10px] mb-1 text-[#A0A8BD]">height</label>
+                    <input type="number" id="img-out-h" oninput="handleImageDimChange('h')" class="xp-input w-full" />
                   </div>
-                  <span id="img-out-size" class="xp-raised px-2 py-1 font-mono-retro font-bold text-[#39FF14]">~0 KB</span>
+                </div>
+                <div class="flex flex-wrap gap-1 pt-1">
+                  <button type="button" onclick="applyImageScalePreset(0.25)" class="xp-btn px-2 py-1">25%</button>
+                  <button type="button" onclick="applyImageScalePreset(0.5)" class="xp-btn px-2 py-1">50%</button>
+                  <button type="button" onclick="applyImageScalePreset(0.75)" class="xp-btn px-2 py-1">75%</button>
+                  <button type="button" onclick="applyImageScalePreset(1)" class="xp-btn px-2 py-1">100%</button>
+                  <button type="button" onclick="applyImageScalePreset(1.5)" class="xp-btn px-2 py-1">150%</button>
+                  <button type="button" onclick="applyImageScalePreset(2)" class="xp-btn px-2 py-1">200%</button>
+                  <button type="button" onclick="applyImageFixedWidth(1280)" class="xp-btn px-2 py-1">720p</button>
+                  <button type="button" onclick="applyImageFixedWidth(1920)" class="xp-btn px-2 py-1">1080p</button>
+                  <button type="button" onclick="applyImageFixedWidth(3840)" class="xp-btn px-2 py-1">4K</button>
                 </div>
               </div>
+
+              <div class="space-y-1">
+                <label class="block font-bold text-[#FFB86C]">new format</label>
+                <select id="img-format" onchange="updateImageEstimate()" class="xp-select w-full">
+                  <option value="image/png">PNG (*.png) — crisp lossless</option>
+                  <option value="image/jpeg">JPEG (*.jpg) — smaller file</option>
+                  <option value="image/webp">WEBP (*.webp) — web pic</option>
+                  <option value="image/bmp">BMP (*.bmp) — raw bitmap</option>
+                  <option value="image/x-icon">ICO (*.ico) — desktop icon</option>
+                </select>
+              </div>
+
+              <div id="img-quality-group" class="space-y-1">
+                <div class="flex justify-between">
+                  <label class="font-bold">quality</label>
+                  <span id="img-quality-val" class="font-mono-retro font-bold text-[#39FF14]">90%</span>
+                </div>
+                <input type="range" id="img-quality" min="1" max="100" value="90" oninput="document.getElementById('img-quality-val').textContent = this.value + '%'; updateImageEstimate()" class="w-full" />
+              </div>
+
+              <div class="space-y-1 pt-2 border-t-2 border-[#323746]">
+                <div class="flex items-center justify-between">
+                  <label class="font-bold">bg fill color</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="img-use-bg" onchange="updateImageEstimate()" />
+                    <span>turn on</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="color" id="img-bg-color" value="#000000" onchange="document.getElementById('img-use-bg').checked = true; updateImageEstimate()" class="w-10 h-7 border-2 border-outset border-[#4A5063] bg-transparent cursor-pointer" />
+                  <span class="text-[10px] text-[#A0A8BD]">replaces see-thru pixels (auto for jpg/bmp)</span>
+                </div>
+              </div>
+            </fieldset>
+
+            <button type="button" onclick="exportImage()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
+              <i data-lucide="download" class="w-4 h-4 text-[#39FF14]"></i>
+              <span>CONVERT &amp; SAVE PIC</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 2. VIDEO STUDIO TAB                                               -->
+      <!-- ================================================================= -->
+      <section id="tab-video" class="tab-panel hidden space-y-4">
+        <div id="vid-dropzone" class="xp-sunken p-8 sm:p-10 text-center cursor-pointer hover:bg-[#1D202B]">
+          <input type="file" id="vid-input" accept="video/*" class="hidden" />
+          <div class="mb-2">
+            <span class="step-badge">STEP 1</span>
+            <span class="font-bold text-[14px] text-[#BB9AF7]">DROP A VIDEO HERE OR PASTE A YT / MEDIA LINK</span>
+          </div>
+          <p class="text-[12px] text-[#E6E9F0] mt-1">crop frames, trim start/end, resize, change speed, add filters, export webm/mp4/gif</p>
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('vid-input').click()" class="xp-btn xp-btn-primary">
+              [ pick video from device ]
+            </button>
+            <button type="button" onclick="event.stopPropagation(); generateSampleVideo()" class="xp-btn">
+              [ make 4s test video ]
+            </button>
+          </div>
+
+          <!-- YouTube / Direct Video URL Loader -->
+          <div onclick="event.stopPropagation()" class="mt-6 max-w-2xl mx-auto xp-raised p-3 text-left space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#FFB86C] text-[11px] font-mono-retro">PASTE YOUTUBE LINK OR DIRECT .MP4/.WEBM URL</span>
+              <span class="text-[10px] text-[#A0A8BD]">yt preview + yt-dlp helper</span>
             </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="vid-url-input" placeholder="https://www.youtube.com/watch?v=... or direct .mp4 link" class="xp-input flex-1" />
+              <button type="button" onclick="loadVideoFromUrl()" class="xp-btn xp-btn-primary px-4">
+                [ load link ]
+              </button>
+            </div>
+            <div id="vid-yt-helper" class="hidden xp-sunken p-3 space-y-2 mt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-[#39FF14] font-mono-retro font-bold">YOUTUBE VIDEO FOUND</div>
+                  <div id="vid-yt-title" class="font-bold text-[#FFFFFF] text-[12px]">Loading video info...</div>
+                </div>
+                <button type="button" onclick="document.getElementById('vid-yt-helper').classList.add('hidden')" class="xp-btn py-0.5 px-2">close</button>
+              </div>
+              <div class="aspect-video w-full max-h-[240px] bg-black border-2 border-inset border-[#4A5063]">
+                <iframe id="vid-yt-iframe" class="w-full h-full" src="" title="YouTube preview" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+              <p class="text-[11px] text-[#A0A8BD]">
+                browsers block direct stream ripping from youtube without a server, so grab the file using the command below or cobalt and drop it right here
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="vid-yt-cmd" readonly class="xp-input flex-1 text-[11px]" />
+                <button type="button" onclick="copyTextValue('vid-yt-cmd')" class="xp-btn">copy yt-dlp</button>
+                <a href="https://cobalt.tools" target="_blank" rel="noopener noreferrer" class="xp-btn xp-btn-primary">open cobalt</a>
+              </div>
+            </div>
+          </div>
+        </div>
 
-            <!-- Right Settings & Export Panel -->
-            <div class="lg:col-span-4 flex flex-col justify-between gap-3">
-              <fieldset class="xp-group space-y-3">
-                <legend><span class="step-badge">STEP 3</span> SIZE &amp; FORMAT</legend>
+        <div id="vid-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 flex flex-col gap-3">
+            <fieldset class="xp-group space-y-2.5">
+              <legend><span class="step-badge">STEP 2</span> CROP &amp; TRIM VIDEO</legend>
 
-                <!-- Resolution / Dimensions -->
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold text-[#FFB86C]">Output Size (Pixels):</span>
-                    <button type="button" id="img-lock-ratio-btn" onclick="toggleImageAspectLock()" class="xp-btn py-1 px-2">
-                      <i data-lucide="lock" class="w-3 h-3"></i> <span>Locked</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="font-bold mr-1 text-[#FFB86C]">crop box:</span>
+                  <button type="button" onclick="setVideoCropRatio('full')" data-vratio="full" class="vid-ratio-btn xp-btn xp-btn-active">Full</button>
+                  <button type="button" onclick="setVideoCropRatio('free')" data-vratio="free" class="vid-ratio-btn xp-btn">Free</button>
+                  <button type="button" onclick="setVideoCropRatio('16:9')" data-vratio="16:9" class="vid-ratio-btn xp-btn">16:9</button>
+                  <button type="button" onclick="setVideoCropRatio('9:16')" data-vratio="9:16" class="vid-ratio-btn xp-btn">9:16</button>
+                  <button type="button" onclick="setVideoCropRatio('1:1')" data-vratio="1:1" class="vid-ratio-btn xp-btn">1:1</button>
+                  <button type="button" onclick="setVideoCropRatio('4:5')" data-vratio="4:5" class="vid-ratio-btn xp-btn">4:5</button>
+                </div>
+                <button type="button" onclick="document.getElementById('vid-input').click()" class="xp-btn">swap video</button>
+              </div>
+
+              <div class="xp-sunken-dark relative w-full h-[320px] sm:h-[400px] overflow-hidden flex items-center justify-center select-none touch-none">
+                <video id="vid-player" playsinline crossorigin="anonymous" class="max-w-full max-h-full pointer-events-none"></video>
+                <canvas id="vid-crop-overlay" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+              </div>
+
+              <div class="xp-raised p-2.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="vid-play-btn" onclick="toggleVideoPlay()" class="xp-btn px-3">
+                      <i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play / pause</span>
                     </button>
+                    <span id="vid-time-display" class="xp-sunken px-2.5 py-1 font-mono-retro text-[#39FF14]">00:00.0 / 00:00.0</span>
                   </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
-                      <label class="block text-[10px] mb-1 text-[#A0A8BD]">Width (px):</label>
-                      <input type="number" id="img-out-w" oninput="handleImageDimChange('w')" class="xp-input w-full" />
-                    </div>
-                    <div>
-                      <label class="block text-[10px] mb-1 text-[#A0A8BD]">Height (px):</label>
-                      <input type="number" id="img-out-h" oninput="handleImageDimChange('h')" class="xp-input w-full" />
-                    </div>
-                  </div>
-                  <!-- Scale Presets -->
-                  <div class="flex flex-wrap gap-1 pt-1">
-                    <button type="button" onclick="applyImageScalePreset(0.25)" class="xp-btn px-2 py-1">25%</button>
-                    <button type="button" onclick="applyImageScalePreset(0.5)" class="xp-btn px-2 py-1">50%</button>
-                    <button type="button" onclick="applyImageScalePreset(0.75)" class="xp-btn px-2 py-1">75%</button>
-                    <button type="button" onclick="applyImageScalePreset(1)" class="xp-btn px-2 py-1">100%</button>
-                    <button type="button" onclick="applyImageScalePreset(1.5)" class="xp-btn px-2 py-1">150%</button>
-                    <button type="button" onclick="applyImageScalePreset(2)" class="xp-btn px-2 py-1">200%</button>
-                    <button type="button" onclick="applyImageFixedWidth(1280)" class="xp-btn px-2 py-1">720p</button>
-                    <button type="button" onclick="applyImageFixedWidth(1920)" class="xp-btn px-2 py-1">1080p</button>
-                    <button type="button" onclick="applyImageFixedWidth(3840)" class="xp-btn px-2 py-1">4K</button>
+                  <div>
+                    <span>clip length: </span>
+                    <strong id="vid-trim-duration" class="font-mono-retro text-[#FFB86C]">0.0s</strong>
                   </div>
                 </div>
 
-                <!-- Target Format -->
-                <div class="space-y-1">
-                  <label class="block font-bold text-[#FFB86C]">Convert To Format:</label>
-                  <select id="img-format" onchange="updateImageEstimate()" class="xp-select w-full">
-                    <option value="image/png">PNG (*.png) — Lossless Quality</option>
-                    <option value="image/jpeg">JPEG (*.jpg) — Small Photo File</option>
-                    <option value="image/webp">WEBP (*.webp) — Web Image</option>
-                    <option value="image/bmp">BMP (*.bmp) — Raw Uncompressed</option>
-                    <option value="image/x-icon">ICO (*.ico) — Desktop Icon</option>
-                  </select>
-                </div>
-
-                <!-- Compression Quality -->
-                <div id="img-quality-group" class="space-y-1">
-                  <div class="flex justify-between">
-                    <label class="font-bold">JPG/WEBP Quality:</label>
-                    <span id="img-quality-val" class="font-mono-retro font-bold text-[#39FF14]">90%</span>
-                  </div>
-                  <input type="range" id="img-quality" min="1" max="100" value="90" oninput="document.getElementById('img-quality-val').textContent = this.value + '%'; updateImageEstimate()" class="w-full" />
-                </div>
-
-                <!-- Background Fill Color -->
-                <div class="space-y-1 pt-2 border-t-2 border-[#323746]">
-                  <div class="flex items-center justify-between">
-                    <label class="font-bold">Background Fill Color:</label>
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                      <input type="checkbox" id="img-use-bg" onchange="updateImageEstimate()" />
-                      <span>Use Fill</span>
-                    </label>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <input type="color" id="img-bg-color" value="#000000" onchange="document.getElementById('img-use-bg').checked = true; updateImageEstimate()" class="w-10 h-7 border-2 border-outset border-[#4A5063] bg-transparent cursor-pointer" />
-                    <span class="text-[10px] text-[#A0A8BD]">Fills transparent pixels (auto for JPG/BMP).</span>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- Export CTA -->
-              <button type="button" onclick="exportImage()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
-                <i data-lucide="download" class="w-4 h-4 text-[#39FF14]"></i>
-                <span>CONVERT &amp; SAVE IMAGE NOW</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- 2. VIDEO STUDIO TAB                                               -->
-        <!-- ================================================================= -->
-        <section id="tab-video" class="tab-panel hidden space-y-3">
-          <!-- Beginner Step 1 Video Dropzone -->
-          <div id="vid-dropzone" class="xp-sunken p-8 text-center cursor-pointer hover:bg-[#1D202B]">
-            <input type="file" id="vid-input" accept="video/*" class="hidden" />
-            <div class="mb-2">
-              <span class="step-badge">STEP 1</span>
-              <span class="font-bold text-[13px] text-[#BB9AF7]">CHOOSE A VIDEO FILE TO EDIT OR CONVERT</span>
-            </div>
-            <p class="text-[12px] text-[#E6E9F0] mt-1">Click here or drag &amp; drop an MP4, WEBM, MOV, or AVI video file.</p>
-            <p class="text-[11px] text-[#A0A8BD] mt-1 font-mono-retro">FEATURES: CROP FRAME • TRIM START/END • RESIZE • SPEED • FILTERS • EXPORT WEBM/MP4/GIF</p>
-            <div class="mt-4 flex flex-wrap justify-center gap-2">
-              <button type="button" onclick="event.stopPropagation(); document.getElementById('vid-input').click()" class="xp-btn xp-btn-primary">
-                [ Browse Computer For Video... ]
-              </button>
-              <button type="button" onclick="event.stopPropagation(); generateSampleVideo()" class="xp-btn">
-                [ Generate 4-Sec Test Pattern Video ]
-              </button>
-            </div>
-          </div>
-
-          <!-- Video Workspace -->
-          <div id="vid-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <!-- Left Video Preview + Crop Overlay + Timeline -->
-            <div class="lg:col-span-8 flex flex-col gap-3">
-              <fieldset class="xp-group space-y-2.5">
-                <legend><span class="step-badge">STEP 2</span> CROP &amp; TRIM VIDEO TIMELINE</legend>
-
-                <!-- Top Crop & Aspect Controls -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
-                  <div class="flex flex-wrap items-center gap-1">
-                    <span class="font-bold mr-1 text-[#FFB86C]">Crop Box:</span>
-                    <button type="button" onclick="setVideoCropRatio('full')" data-vratio="full" class="vid-ratio-btn xp-btn xp-btn-active">Full</button>
-                    <button type="button" onclick="setVideoCropRatio('free')" data-vratio="free" class="vid-ratio-btn xp-btn">Free</button>
-                    <button type="button" onclick="setVideoCropRatio('16:9')" data-vratio="16:9" class="vid-ratio-btn xp-btn">16:9</button>
-                    <button type="button" onclick="setVideoCropRatio('9:16')" data-vratio="9:16" class="vid-ratio-btn xp-btn">9:16</button>
-                    <button type="button" onclick="setVideoCropRatio('1:1')" data-vratio="1:1" class="vid-ratio-btn xp-btn">1:1</button>
-                    <button type="button" onclick="setVideoCropRatio('4:5')" data-vratio="4:5" class="vid-ratio-btn xp-btn">4:5</button>
-                  </div>
-                  <button type="button" onclick="document.getElementById('vid-input').click()" class="xp-btn">Change Video...</button>
-                </div>
-
-                <!-- Sunken Black Video Monitor -->
-                <div class="xp-sunken-dark relative w-full h-[300px] sm:h-[370px] overflow-hidden flex items-center justify-center select-none touch-none">
-                  <video id="vid-player" playsinline class="max-w-full max-h-full pointer-events-none"></video>
-                  <canvas id="vid-crop-overlay" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
-                </div>
-
-                <!-- Transport & Trim Timeline -->
-                <div class="xp-raised p-2.5 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <button type="button" id="vid-play-btn" onclick="toggleVideoPlay()" class="xp-btn px-3">
-                        <i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>Play / Pause</span>
-                      </button>
-                      <span id="vid-time-display" class="xp-sunken px-2.5 py-1 font-mono-retro text-[#39FF14]">00:00.0 / 00:00.0</span>
-                    </div>
-                    <div>
-                      <span>Clip Length: </span>
-                      <strong id="vid-trim-duration" class="font-mono-retro text-[#FFB86C]">0.0s</strong>
-                    </div>
-                  </div>
-
-                  <!-- Trim Start & End Sliders -->
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t-2 border-[#323746]">
-                    <div>
-                      <div class="flex justify-between mb-1">
-                        <span class="font-bold">Start Time (In):</span>
-                        <span id="vid-start-label" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
-                      </div>
-                      <input type="range" id="vid-trim-start" min="0" max="10" step="0.1" value="0" oninput="handleVideoTrimChange('start')" class="w-full" />
-                    </div>
-                    <div>
-                      <div class="flex justify-between mb-1">
-                        <span class="font-bold">End Time (Out):</span>
-                        <span id="vid-end-label" class="font-mono-retro font-bold text-[#39FF14]">10.0s</span>
-                      </div>
-                      <input type="range" id="vid-trim-end" min="0" max="10" step="0.1" value="10" oninput="handleVideoTrimChange('end')" class="w-full" />
-                    </div>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- Video Color Filter Controls -->
-              <fieldset class="xp-group space-y-2">
-                <legend>Video Color &amp; Image Adjustments</legend>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t-2 border-[#323746]">
                   <div>
                     <div class="flex justify-between mb-1">
-                      <span>Brightness:</span>
-                      <span id="vid-bright-val" class="font-mono-retro text-[#39FF14]">100%</span>
+                      <span class="font-bold">start time</span>
+                      <span id="vid-start-label" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
                     </div>
-                    <input type="range" id="vid-brightness" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
+                    <input type="range" id="vid-trim-start" min="0" max="10" step="0.1" value="0" oninput="handleVideoTrimChange('start')" class="w-full" />
                   </div>
                   <div>
                     <div class="flex justify-between mb-1">
-                      <span>Contrast:</span>
-                      <span id="vid-contrast-val" class="font-mono-retro text-[#39FF14]">100%</span>
+                      <span class="font-bold">end time</span>
+                      <span id="vid-end-label" class="font-mono-retro font-bold text-[#39FF14]">10.0s</span>
                     </div>
-                    <input type="range" id="vid-contrast" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
-                  </div>
-                  <div>
-                    <div class="flex justify-between mb-1">
-                      <span>Saturation:</span>
-                      <span id="vid-sat-val" class="font-mono-retro text-[#39FF14]">100%</span>
-                    </div>
-                    <input type="range" id="vid-saturation" min="0" max="200" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
-                  </div>
-                  <div>
-                    <div class="flex justify-between mb-1">
-                      <span>Grayscale:</span>
-                      <span id="vid-gray-val" class="font-mono-retro text-[#39FF14]">0%</span>
-                    </div>
-                    <input type="range" id="vid-grayscale" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
+                    <input type="range" id="vid-trim-end" min="0" max="10" step="0.1" value="10" oninput="handleVideoTrimChange('end')" class="w-full" />
                   </div>
                 </div>
-                <div class="text-right pt-1">
-                  <button type="button" onclick="resetVideoFilters()" class="xp-btn py-1 px-2.5">Reset All Filters</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="xp-group space-y-2">
+              <legend>color &amp; filter tweaks</legend>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>brightness</span>
+                    <span id="vid-bright-val" class="font-mono-retro text-[#39FF14]">100%</span>
+                  </div>
+                  <input type="range" id="vid-brightness" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
                 </div>
-              </fieldset>
-            </div>
-
-            <!-- Right Video Export Panel -->
-            <div class="lg:col-span-4 flex flex-col justify-between gap-3">
-              <fieldset class="xp-group space-y-3">
-                <legend><span class="step-badge">STEP 3</span> VIDEO OUTPUT SETTINGS</legend>
-
-                <div class="xp-sunken p-2.5 space-y-1">
-                  <div class="flex justify-between">
-                    <span class="text-[#A0A8BD]">Original Size:</span>
-                    <span id="vid-orig-res" class="font-mono-retro font-bold">—</span>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>contrast</span>
+                    <span id="vid-contrast-val" class="font-mono-retro text-[#39FF14]">100%</span>
                   </div>
-                  <div class="flex justify-between">
-                    <span class="text-[#A0A8BD]">Cropped Size:</span>
-                    <span id="vid-crop-res" class="font-mono-retro font-bold text-[#39FF14]">—</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-[#A0A8BD]">File Weight:</span>
-                    <span id="vid-orig-size" class="font-mono-retro text-[#FFB86C]">—</span>
-                  </div>
+                  <input type="range" id="vid-contrast" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
                 </div>
-
-                <div class="space-y-1">
-                  <label class="block font-bold text-[#FFB86C]">Output Video Format:</label>
-                  <select id="vid-format" class="xp-select w-full">
-                    <option value="webm">WEBM (*.webm) — Standard Web Video</option>
-                    <option value="mp4">MP4 (*.mp4) — Universal Video</option>
-                    <option value="gif">Animated GIF (*.gif) — Looping GIF89a</option>
-                  </select>
-                </div>
-
-                <div class="space-y-1">
-                  <label class="block font-bold text-[#FFB86C]">Change Resolution:</label>
-                  <select id="vid-res-preset" onchange="toggleCustomVideoRes()" class="xp-select w-full">
-                    <option value="original">100% Keep Cropped Resolution</option>
-                    <option value="1080">1080p Full HD (1920px max)</option>
-                    <option value="720">720p HD (1280px max)</option>
-                    <option value="480">480p SD (854px max)</option>
-                    <option value="360">360p Compact (640px max)</option>
-                    <option value="custom">Custom Width × Height...</option>
-                  </select>
-                  <div id="vid-custom-res-inputs" class="hidden grid grid-cols-2 gap-1.5 pt-1">
-                    <input type="number" id="vid-custom-w" placeholder="Width (px)" class="xp-input" />
-                    <input type="number" id="vid-custom-h" placeholder="Height (px)" class="xp-input" />
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>saturation</span>
+                    <span id="vid-sat-val" class="font-mono-retro text-[#39FF14]">100%</span>
                   </div>
+                  <input type="range" id="vid-saturation" min="0" max="200" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
                 </div>
-
-                <div class="space-y-1">
-                  <label class="block font-bold text-[#FFB86C]">Playback Speed:</label>
-                  <div class="grid grid-cols-4 gap-1">
-                    <button type="button" onclick="setVideoSpeed(0.5)" data-vspeed="0.5" class="vid-speed-btn xp-btn font-mono-retro">0.5x</button>
-                    <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vid-speed-btn xp-btn xp-btn-active font-mono-retro">1.0x</button>
-                    <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vid-speed-btn xp-btn font-mono-retro">1.5x</button>
-                    <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vid-speed-btn xp-btn font-mono-retro">2.0x</button>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>grayscale</span>
+                    <span id="vid-gray-val" class="font-mono-retro text-[#39FF14]">0%</span>
                   </div>
+                  <input type="range" id="vid-grayscale" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
                 </div>
-
-                <label class="flex items-center gap-2 pt-1 cursor-pointer">
-                  <input type="checkbox" id="vid-mute" />
-                  <span>Remove / Mute Audio Track</span>
-                </label>
-
-                <!-- Segmented Blocky Progress Bar -->
-                <div id="vid-progress-box" class="hidden space-y-1 xp-raised p-2">
-                  <div class="flex justify-between text-[11px]">
-                    <span id="vid-progress-label" class="font-bold text-[#FFB86C]">Rendering frames...</span>
-                    <span id="vid-progress-pct" class="font-mono-retro text-[#39FF14]">0%</span>
-                  </div>
-                  <div class="xp-progress-track">
-                    <div id="vid-progress-bar" class="xp-progress-fill" style="width: 0%"></div>
-                  </div>
-                </div>
-              </fieldset>
-
-              <button type="button" id="vid-export-btn" onclick="exportVideo()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
-                <i data-lucide="clapperboard" class="w-4 h-4 text-[#39FF14]"></i>
-                <span>RENDER &amp; SAVE VIDEO NOW</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- 3. AUDIO STUDIO TAB                                               -->
-        <!-- ================================================================= -->
-        <section id="tab-audio" class="tab-panel hidden space-y-3">
-          <!-- Beginner Step 1 Audio Dropzone -->
-          <div id="aud-dropzone" class="xp-sunken p-8 text-center cursor-pointer hover:bg-[#1D202B]">
-            <input type="file" id="aud-input" accept="audio/*,video/*" class="hidden" />
-            <div class="mb-2">
-              <span class="step-badge">STEP 1</span>
-              <span class="font-bold text-[13px] text-[#39FF14]">CHOOSE AN AUDIO FILE (OR VIDEO TO EXTRACT AUDIO)</span>
-            </div>
-            <p class="text-[12px] text-[#E6E9F0] mt-1">Click here or drag &amp; drop an MP3, WAV, OGG, M4A, FLAC, MP4, or WEBM file.</p>
-            <p class="text-[11px] text-[#A0A8BD] mt-1 font-mono-retro">TOOLS: TRIM WAVEFORM • BOOST VOLUME • NORMALIZE • FADE IN/OUT • SAVE AS WAV / MP3 / OGG</p>
-            <div class="mt-4 flex flex-wrap justify-center gap-2">
-              <button type="button" onclick="event.stopPropagation(); document.getElementById('aud-input').click()" class="xp-btn xp-btn-primary">
-                [ Browse Computer For Audio/Video... ]
-              </button>
-              <button type="button" onclick="event.stopPropagation(); generateSampleAudio()" class="xp-btn">
-                [ Synthesize Cmaj7 Synth Sample ]
-              </button>
-            </div>
+              </div>
+              <div class="text-right pt-1">
+                <button type="button" onclick="resetVideoFilters()" class="xp-btn py-1 px-2.5">reset filters</button>
+              </div>
+            </fieldset>
           </div>
 
-          <!-- Audio Workspace -->
-          <div id="aud-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <!-- Left Waveform & Edit Timeline -->
-            <div class="lg:col-span-8 flex flex-col gap-3">
-              <fieldset class="xp-group space-y-2.5">
-                <legend><span class="step-badge">STEP 2</span> TRIM WAVEFORM &amp; PREVIEW</legend>
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+            <fieldset class="xp-group space-y-3">
+              <legend><span class="step-badge">STEP 3</span> VIDEO EXPORT</legend>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
-                  <div class="flex items-center gap-2">
-                    <span id="aud-file-title" class="font-bold text-[#E6E9F0] truncate max-w-[220px]">audio.wav</span>
-                    <span id="aud-sample-rate" class="xp-sunken px-2 py-0.5 font-mono-retro text-[#39FF14]">44.1 kHz</span>
-                  </div>
+              <div class="xp-sunken p-2.5 space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-[#A0A8BD]">original size</span>
+                  <span id="vid-orig-res" class="font-mono-retro font-bold">—</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#A0A8BD]">cropped size</span>
+                  <span id="vid-crop-res" class="font-mono-retro font-bold text-[#39FF14]">—</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#A0A8BD]">file weight</span>
+                  <span id="vid-orig-size" class="font-mono-retro text-[#FFB86C]">—</span>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label class="block font-bold text-[#FFB86C]">output format</label>
+                <select id="vid-format" class="xp-select w-full">
+                  <option value="webm">WEBM (*.webm) — standard web video</option>
+                  <option value="mp4">MP4 (*.mp4) — universal video</option>
+                  <option value="gif">Animated GIF (*.gif) — looping gif</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label class="block font-bold text-[#FFB86C]">resolution</label>
+                <select id="vid-res-preset" onchange="toggleCustomVideoRes()" class="xp-select w-full">
+                  <option value="original">keep cropped resolution</option>
+                  <option value="1080">1080p full hd (1920px max)</option>
+                  <option value="720">720p hd (1280px max)</option>
+                  <option value="480">480p sd (854px max)</option>
+                  <option value="360">360p small (640px max)</option>
+                  <option value="custom">custom width x height</option>
+                </select>
+                <div id="vid-custom-res-inputs" class="hidden grid grid-cols-2 gap-1.5 pt-1">
+                  <input type="number" id="vid-custom-w" placeholder="width (px)" class="xp-input" />
+                  <input type="number" id="vid-custom-h" placeholder="height (px)" class="xp-input" />
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label class="block font-bold text-[#FFB86C]">speed</label>
+                <div class="grid grid-cols-4 gap-1">
+                  <button type="button" onclick="setVideoSpeed(0.5)" data-vspeed="0.5" class="vid-speed-btn xp-btn font-mono-retro">0.5x</button>
+                  <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vid-speed-btn xp-btn xp-btn-active font-mono-retro">1.0x</button>
+                  <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vid-speed-btn xp-btn font-mono-retro">1.5x</button>
+                  <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vid-speed-btn xp-btn font-mono-retro">2.0x</button>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                <input type="checkbox" id="vid-mute" />
+                <span>mute audio track</span>
+              </label>
+
+              <div id="vid-progress-box" class="hidden space-y-1 xp-raised p-2">
+                <div class="flex justify-between text-[11px]">
+                  <span id="vid-progress-label" class="font-bold text-[#FFB86C]">rendering frames</span>
+                  <span id="vid-progress-pct" class="font-mono-retro text-[#39FF14]">0%</span>
+                </div>
+                <div class="xp-progress-track">
+                  <div id="vid-progress-bar" class="xp-progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+            </fieldset>
+
+            <button type="button" id="vid-export-btn" onclick="exportVideo()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
+              <i data-lucide="clapperboard" class="w-4 h-4 text-[#39FF14]"></i>
+              <span>RENDER &amp; SAVE VIDEO</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 3. AUDIO STUDIO TAB                                               -->
+      <!-- ================================================================= -->
+      <section id="tab-audio" class="tab-panel hidden space-y-4">
+        <div id="aud-dropzone" class="xp-sunken p-8 sm:p-10 text-center cursor-pointer hover:bg-[#1D202B]">
+          <input type="file" id="aud-input" accept="audio/*,video/*" class="hidden" />
+          <div class="mb-2">
+            <span class="step-badge">STEP 1</span>
+            <span class="font-bold text-[14px] text-[#39FF14]">DROP AN AUDIO OR VIDEO FILE TO RIP AUDIO</span>
+          </div>
+          <p class="text-[12px] text-[#E6E9F0] mt-1">trim waveform, boost volume, normalize, fade in/out, save as wav, mp3, or ogg</p>
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('aud-input').click()" class="xp-btn xp-btn-primary">
+              [ pick audio/video from device ]
+            </button>
+            <button type="button" onclick="event.stopPropagation(); generateSampleAudio()" class="xp-btn">
+              [ make test synth chord ]
+            </button>
+          </div>
+
+          <!-- YouTube / Direct Audio URL Loader -->
+          <div onclick="event.stopPropagation()" class="mt-6 max-w-2xl mx-auto xp-raised p-3 text-left space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#FFB86C] text-[11px] font-mono-retro">PASTE YOUTUBE LINK OR DIRECT .MP3/.WAV/.OGG URL</span>
+              <span class="text-[10px] text-[#A0A8BD]">yt audio rip helper</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="aud-url-input" placeholder="https://www.youtube.com/watch?v=... or direct .mp3/.wav link" class="xp-input flex-1" />
+              <button type="button" onclick="loadAudioFromUrl()" class="xp-btn xp-btn-primary px-4">
+                [ load link ]
+              </button>
+            </div>
+            <div id="aud-yt-helper" class="hidden xp-sunken p-3 space-y-2 mt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-[#39FF14] font-mono-retro font-bold">YOUTUBE TRACK FOUND</div>
+                  <div id="aud-yt-title" class="font-bold text-[#FFFFFF] text-[12px]">Loading track info...</div>
+                </div>
+                <button type="button" onclick="document.getElementById('aud-yt-helper').classList.add('hidden')" class="xp-btn py-0.5 px-2">close</button>
+              </div>
+              <p class="text-[11px] text-[#A0A8BD]">
+                grab the mp3 or wav using yt-dlp or cobalt below and drop the downloaded file into this box to trim and edit it
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="aud-yt-cmd" readonly class="xp-input flex-1 text-[11px]" />
+                <button type="button" onclick="copyTextValue('aud-yt-cmd')" class="xp-btn">copy yt-dlp</button>
+                <a href="https://cobalt.tools" target="_blank" rel="noopener noreferrer" class="xp-btn xp-btn-primary">open cobalt</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="aud-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 flex flex-col gap-3">
+            <fieldset class="xp-group space-y-2.5">
+              <legend><span class="step-badge">STEP 2</span> TRIM WAVEFORM &amp; LISTEN</legend>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
+                <div class="flex items-center gap-2">
+                  <span id="aud-file-title" class="font-bold text-[#E6E9F0] truncate max-w-[220px]">audio.wav</span>
+                  <span id="aud-sample-rate" class="xp-sunken px-2 py-0.5 font-mono-retro text-[#39FF14]">44.1 kHz</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="normalizeAudio()" class="xp-btn">auto-normalize</button>
+                  <button type="button" onclick="document.getElementById('aud-input').click()" class="xp-btn">swap file</button>
+                </div>
+              </div>
+
+              <div class="xp-sunken-dark relative w-full h-44 overflow-hidden select-none touch-none">
+                <canvas id="aud-waveform-canvas" class="w-full h-full cursor-pointer"></canvas>
+              </div>
+
+              <div class="xp-raised p-2.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="normalizeAudio()" class="xp-btn">Auto-Normalize Volume</button>
-                    <button type="button" onclick="document.getElementById('aud-input').click()" class="xp-btn">Change File...</button>
+                    <button type="button" id="aud-play-btn" onclick="toggleAudioPreview()" class="xp-btn px-3">
+                      <i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play clip</span>
+                    </button>
+                    <button type="button" onclick="stopAudioPreview()" class="xp-btn px-2.5">
+                      <i data-lucide="square" class="w-3.5 h-3.5 text-[#F7768E]"></i> <span>stop</span>
+                    </button>
+                    <span id="aud-time-display" class="xp-sunken px-2 py-1 font-mono-retro text-[#39FF14] ml-1">00:00.0 / 00:00.0</span>
                   </div>
+                  <span>selected: <strong id="aud-sel-duration" class="font-mono-retro text-[#FFB86C]">0.0s</strong></span>
                 </div>
 
-                <!-- Retro Oscilloscope Waveform Canvas -->
-                <div class="xp-sunken-dark relative w-full h-40 overflow-hidden select-none touch-none">
-                  <canvas id="aud-waveform-canvas" class="w-full h-full cursor-pointer"></canvas>
-                </div>
-
-                <!-- Transport & Trim Controls -->
-                <div class="xp-raised p-2.5 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" id="aud-play-btn" onclick="toggleAudioPreview()" class="xp-btn px-3">
-                        <i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>Play Selection</span>
-                      </button>
-                      <button type="button" onclick="stopAudioPreview()" class="xp-btn px-2.5">
-                        <i data-lucide="square" class="w-3.5 h-3.5 text-[#F7768E]"></i> <span>Stop</span>
-                      </button>
-                      <span id="aud-time-display" class="xp-sunken px-2 py-1 font-mono-retro text-[#39FF14] ml-1">00:00.0 / 00:00.0</span>
-                    </div>
-                    <span>Selected: <strong id="aud-sel-duration" class="font-mono-retro text-[#FFB86C]">0.0s</strong></span>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t-2 border-[#323746]">
-                    <div>
-                      <div class="flex justify-between mb-1">
-                        <span class="font-bold">Trim Start (sec):</span>
-                        <span id="aud-start-label" class="font-mono-retro font-bold text-[#39FF14]">0.00s</span>
-                      </div>
-                      <input type="range" id="aud-trim-start" min="0" max="10" step="0.05" value="0" oninput="handleAudioTrimChange('start')" class="w-full" />
-                    </div>
-                    <div>
-                      <div class="flex justify-between mb-1">
-                        <span class="font-bold">Trim End (sec):</span>
-                        <span id="aud-end-label" class="font-mono-retro font-bold text-[#39FF14]">10.00s</span>
-                      </div>
-                      <input type="range" id="aud-trim-end" min="0" max="10" step="0.05" value="10" oninput="handleAudioTrimChange('end')" class="w-full" />
-                    </div>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- Audio DSP Effects -->
-              <fieldset class="xp-group space-y-2">
-                <legend>Volume Gain, Speed &amp; Fade Envelopes</legend>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t-2 border-[#323746]">
                   <div>
                     <div class="flex justify-between mb-1">
-                      <span>Volume Boost:</span>
-                      <span id="aud-gain-val" class="font-mono-retro font-bold text-[#39FF14]">100%</span>
+                      <span class="font-bold">trim start (s)</span>
+                      <span id="aud-start-label" class="font-mono-retro font-bold text-[#39FF14]">0.00s</span>
                     </div>
-                    <input type="range" id="aud-gain" min="0" max="300" value="100" oninput="document.getElementById('aud-gain-val').textContent = this.value + '%'; drawAudioWaveform()" class="w-full" />
+                    <input type="range" id="aud-trim-start" min="0" max="10" step="0.05" value="0" oninput="handleAudioTrimChange('start')" class="w-full" />
                   </div>
                   <div>
                     <div class="flex justify-between mb-1">
-                      <span>Playback Speed / Pitch:</span>
-                      <span id="aud-rate-val" class="font-mono-retro font-bold text-[#39FF14]">1.00x</span>
+                      <span class="font-bold">trim end (s)</span>
+                      <span id="aud-end-label" class="font-mono-retro font-bold text-[#39FF14]">10.00s</span>
                     </div>
-                    <input type="range" id="aud-rate" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('aud-rate-val').textContent = parseFloat(this.value).toFixed(2) + 'x'" class="w-full" />
-                  </div>
-                  <div>
-                    <div class="flex justify-between mb-1">
-                      <span>Fade In (sec):</span>
-                      <span id="aud-fadein-val" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
-                    </div>
-                    <input type="range" id="aud-fadein" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadein-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
-                  </div>
-                  <div>
-                    <div class="flex justify-between mb-1">
-                      <span>Fade Out (sec):</span>
-                      <span id="aud-fadeout-val" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
-                    </div>
-                    <input type="range" id="aud-fadeout" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadeout-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
+                    <input type="range" id="aud-trim-end" min="0" max="10" step="0.05" value="10" oninput="handleAudioTrimChange('end')" class="w-full" />
                   </div>
                 </div>
-                <div class="text-right pt-1">
-                  <button type="button" onclick="resetAudioEffects()" class="xp-btn py-1 px-2.5">Reset Audio Effects</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="xp-group space-y-2">
+              <legend>volume, speed &amp; fades</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>volume gain</span>
+                    <span id="aud-gain-val" class="font-mono-retro font-bold text-[#39FF14]">100%</span>
+                  </div>
+                  <input type="range" id="aud-gain" min="0" max="300" value="100" oninput="document.getElementById('aud-gain-val').textContent = this.value + '%'; drawAudioWaveform()" class="w-full" />
                 </div>
-              </fieldset>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>speed / pitch</span>
+                    <span id="aud-rate-val" class="font-mono-retro font-bold text-[#39FF14]">1.00x</span>
+                  </div>
+                  <input type="range" id="aud-rate" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('aud-rate-val').textContent = parseFloat(this.value).toFixed(2) + 'x'" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>fade in (s)</span>
+                    <span id="aud-fadein-val" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
+                  </div>
+                  <input type="range" id="aud-fadein" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadein-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>fade out (s)</span>
+                    <span id="aud-fadeout-val" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
+                  </div>
+                  <input type="range" id="aud-fadeout" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadeout-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
+                </div>
+              </div>
+              <div class="text-right pt-1">
+                <button type="button" onclick="resetAudioEffects()" class="xp-btn py-1 px-2.5">reset audio tweaks</button>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+            <fieldset class="xp-group space-y-3">
+              <legend><span class="step-badge">STEP 3</span> AUDIO EXPORT</legend>
+
+              <div class="xp-sunken p-2.5 space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-[#A0A8BD]">channels</span>
+                  <span id="aud-channels" class="font-mono-retro font-bold">Stereo (2)</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#A0A8BD]">source size</span>
+                  <span id="aud-orig-size" class="font-mono-retro text-[#FFB86C]">—</span>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label class="block font-bold text-[#FFB86C]">new audio format</label>
+                <select id="aud-format" onchange="toggleAudioBitrateUI()" class="xp-select w-full">
+                  <option value="wav">WAV (*.wav) — uncompressed cd audio</option>
+                  <option value="mp3">MP3 (*.mp3) — standard mp3</option>
+                  <option value="ogg">OGG (*.ogg) — ogg vorbis</option>
+                </select>
+              </div>
+
+              <div id="aud-bitrate-group" class="hidden space-y-1">
+                <label class="block font-bold text-[#FFB86C]">mp3 bitrate</label>
+                <select id="aud-bitrate" class="xp-select w-full">
+                  <option value="128">128 kbps (normal)</option>
+                  <option value="192" selected>192 kbps (high)</option>
+                  <option value="320">320 kbps (max)</option>
+                </select>
+              </div>
+            </fieldset>
+
+            <button type="button" id="aud-export-btn" onclick="exportAudio()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
+              <i data-lucide="download" class="w-4 h-4 text-[#39FF14]"></i>
+              <span>CONVERT &amp; SAVE AUDIO</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 4. TEXT & DOCUMENT CONVERTER TAB                                  -->
+      <!-- ================================================================= -->
+      <section id="tab-text" class="tab-panel hidden space-y-4">
+        <fieldset class="xp-group flex flex-wrap items-center justify-between gap-3">
+          <legend><span class="step-badge">STEP 1</span> PICK FORMATS</legend>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div>
+              <label class="block text-[10px] mb-1 font-bold text-[#FFB86C]">from</label>
+              <select id="txt-in-fmt" onchange="convertTextContent()" class="xp-select">
+                <option value="markdown">Markdown (*.md)</option>
+                <option value="html">HTML (*.html)</option>
+                <option value="json">JSON (*.json)</option>
+                <option value="csv">CSV (*.csv)</option>
+                <option value="yaml">YAML (*.yaml)</option>
+                <option value="xml">XML (*.xml)</option>
+                <option value="plain">Plain Text (*.txt)</option>
+                <option value="base64">Base64</option>
+              </select>
             </div>
 
-            <!-- Right Audio Export Panel -->
-            <div class="lg:col-span-4 flex flex-col justify-between gap-3">
-              <fieldset class="xp-group space-y-3">
-                <legend><span class="step-badge">STEP 3</span> AUDIO EXPORT FORMAT</legend>
+            <button type="button" onclick="swapTextFormats()" title="swap formats" class="xp-btn mt-4 px-3">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 text-[#39FF14]"></i> <span>swap</span>
+            </button>
 
-                <div class="xp-sunken p-2.5 space-y-1">
-                  <div class="flex justify-between">
-                    <span class="text-[#A0A8BD]">Channels:</span>
-                    <span id="aud-channels" class="font-mono-retro font-bold">Stereo (2)</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-[#A0A8BD]">Source Size:</span>
-                    <span id="aud-orig-size" class="font-mono-retro text-[#FFB86C]">—</span>
-                  </div>
-                </div>
-
-                <div class="space-y-1">
-                  <label class="block font-bold text-[#FFB86C]">Convert To Audio Format:</label>
-                  <select id="aud-format" onchange="toggleAudioBitrateUI()" class="xp-select w-full">
-                    <option value="wav">WAV (*.wav) — Uncompressed CD Quality</option>
-                    <option value="mp3">MP3 (*.mp3) — Universal MP3 File</option>
-                    <option value="ogg">OGG (*.ogg) — Ogg Vorbis Audio</option>
-                  </select>
-                </div>
-
-                <div id="aud-bitrate-group" class="hidden space-y-1">
-                  <label class="block font-bold text-[#FFB86C]">MP3 Bitrate Quality:</label>
-                  <select id="aud-bitrate" class="xp-select w-full">
-                    <option value="128">128 kbps (Standard)</option>
-                    <option value="192" selected>192 kbps (High Quality)</option>
-                    <option value="320">320 kbps (Maximum Studio)</option>
-                  </select>
-                </div>
-              </fieldset>
-
-              <button type="button" id="aud-export-btn" onclick="exportAudio()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
-                <i data-lucide="download" class="w-4 h-4 text-[#39FF14]"></i>
-                <span>CONVERT &amp; SAVE AUDIO NOW</span>
-              </button>
+            <div>
+              <label class="block text-[10px] mb-1 font-bold text-[#FFB86C]">to</label>
+              <select id="txt-out-fmt" onchange="convertTextContent()" class="xp-select">
+                <option value="html">HTML (*.html)</option>
+                <option value="markdown">Markdown (*.md)</option>
+                <option value="json">JSON (*.json)</option>
+                <option value="csv">CSV (*.csv)</option>
+                <option value="yaml">YAML (*.yaml)</option>
+                <option value="xml">XML (*.xml)</option>
+                <option value="plain">Plain Text (*.txt)</option>
+                <option value="base64">Base64</option>
+                <option value="pdf">PDF Doc (*.pdf)</option>
+              </select>
             </div>
           </div>
-        </section>
 
-        <!-- ================================================================= -->
-        <!-- 4. TEXT & DOCUMENT CONVERTER TAB                                  -->
-        <!-- ================================================================= -->
-        <section id="tab-text" class="tab-panel hidden space-y-3">
-          <!-- Top Conversion Toolbar -->
-          <fieldset class="xp-group flex flex-wrap items-center justify-between gap-3">
-            <legend><span class="step-badge">STEP 1</span> PICK INPUT &amp; OUTPUT FORMATS</legend>
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <input type="file" id="txt-file-input" accept=".txt,.md,.html,.json,.csv,.yaml,.yml,.xml" class="hidden" onchange="handleTextFileUpload(event)" />
+            <button type="button" onclick="document.getElementById('txt-file-input').click()" class="xp-btn">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 text-[#FFB86C]"></i> <span>open file</span>
+            </button>
+            <button type="button" onclick="loadTextSample()" class="xp-btn">load sample</button>
+          </div>
+        </fieldset>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <div>
-                <label class="block text-[10px] mb-1 font-bold text-[#FFB86C]">From Format:</label>
-                <select id="txt-in-fmt" onchange="convertTextContent()" class="xp-select">
-                  <option value="markdown">Markdown (*.md)</option>
-                  <option value="html">HTML Webpage (*.html)</option>
-                  <option value="json">JSON Data (*.json)</option>
-                  <option value="csv">CSV Table (*.csv)</option>
-                  <option value="yaml">YAML Config (*.yaml)</option>
-                  <option value="xml">XML Markup (*.xml)</option>
-                  <option value="plain">Plain Text (*.txt)</option>
-                  <option value="base64">Base64 Text</option>
-                </select>
-              </div>
-
-              <button type="button" onclick="swapTextFormats()" title="Swap Input & Output" class="xp-btn mt-4 px-3">
-                <i data-lucide="arrow-left-right" class="w-4 h-4 text-[#39FF14]"></i> <span>Swap</span>
-              </button>
-
-              <div>
-                <label class="block text-[10px] mb-1 font-bold text-[#FFB86C]">Convert To:</label>
-                <select id="txt-out-fmt" onchange="convertTextContent()" class="xp-select">
-                  <option value="html">HTML Webpage (*.html)</option>
-                  <option value="markdown">Markdown (*.md)</option>
-                  <option value="json">JSON Data (*.json)</option>
-                  <option value="csv">CSV Table (*.csv)</option>
-                  <option value="yaml">YAML Config (*.yaml)</option>
-                  <option value="xml">XML Markup (*.xml)</option>
-                  <option value="plain">Plain Text (*.txt)</option>
-                  <option value="base64">Base64 Text</option>
-                  <option value="pdf">PDF Document (*.pdf)</option>
-                </select>
-              </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <fieldset class="xp-group flex flex-col gap-2">
+            <legend><span class="step-badge">STEP 2</span> PASTE OR TYPE INPUT</legend>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-[#A0A8BD]">converts live while u type</span>
+              <button type="button" onclick="document.getElementById('txt-input-area').value = ''; convertTextContent()" class="xp-btn py-1 px-2">clear</button>
             </div>
+            <textarea id="txt-input-area" oninput="convertTextContent()" rows="16" placeholder="paste markdown, html, json, csv, yaml, xml, or plain text here" class="xp-sunken w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#E6E9F0] focus:outline-none resize-none"># SuperConvert Text & Doc Tool
 
-            <div class="flex flex-wrap items-center gap-2 mt-4">
-              <input type="file" id="txt-file-input" accept=".txt,.md,.html,.json,.csv,.yaml,.yml,.xml" class="hidden" onchange="handleTextFileUpload(event)" />
-              <button type="button" onclick="document.getElementById('txt-file-input').click()" class="xp-btn">
-                <i data-lucide="folder-open" class="w-3.5 h-3.5 text-[#FFB86C]"></i> <span>Open File...</span>
-              </button>
-              <button type="button" onclick="loadTextSample()" class="xp-btn">Load Sample</button>
+Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, and **PDF** into whatever u need right in the browser
+
+- browser only (nothing leaves ur device)
+- zero ads or sketchy popups
+- hosted on github pages</textarea>
+            <div class="xp-sunken px-2 py-1 font-mono-retro text-[11px] text-[#A0A8BD]">
+              <span id="txt-in-stats">0 chars • 0 words • 0 lines</span>
             </div>
           </fieldset>
 
-          <!-- Side-by-Side Notepad Editors -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <!-- Input Pane -->
-            <fieldset class="xp-group flex flex-col gap-2">
-              <legend><span class="step-badge">STEP 2</span> TYPE OR PASTE INPUT TEXT</legend>
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] text-[#A0A8BD]">Live conversion happens automatically as you type:</span>
-                <button type="button" onclick="document.getElementById('txt-input-area').value = ''; convertTextContent()" class="xp-btn py-1 px-2">Clear Box</button>
-              </div>
-              <textarea id="txt-input-area" oninput="convertTextContent()" rows="15" placeholder="Type or paste Markdown, HTML, JSON, CSV, YAML, XML, or plain text..." class="xp-sunken w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#E6E9F0] focus:outline-none resize-none"># Welcome to OmniConvert Studio v2.00
-
-Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, and **PDF** right inside your browser!
-
-- 100% Free & Offline (No Server Uploads)
-- Chunky Dark Mode Retro Freeware UI
-- Ready for GitHub Pages static hosting</textarea>
-              <div class="xp-sunken px-2 py-1 font-mono-retro text-[11px] text-[#A0A8BD]">
-                <span id="txt-in-stats">0 chars • 0 words • 0 lines</span>
-              </div>
-            </fieldset>
-
-            <!-- Output Pane -->
-            <fieldset class="xp-group flex flex-col gap-2">
-              <legend><span class="step-badge">STEP 3</span> COPY OR SAVE RESULT</legend>
-              <div class="flex items-center justify-between gap-1.5">
-                <button type="button" id="txt-preview-toggle" onclick="toggleHtmlLivePreview()" class="hidden xp-btn py-1 px-2">
-                  Toggle Rendered HTML View
+          <fieldset class="xp-group flex flex-col gap-2">
+            <legend><span class="step-badge">STEP 3</span> COPY OR SAVE RESULT</legend>
+            <div class="flex items-center justify-between gap-1.5">
+              <button type="button" id="txt-preview-toggle" onclick="toggleHtmlLivePreview()" class="hidden xp-btn py-1 px-2">
+                toggle html preview
+              </button>
+              <div class="flex items-center gap-1.5 ml-auto">
+                <button type="button" onclick="copyConvertedText()" class="xp-btn py-1 px-2.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>copy</span>
                 </button>
-                <div class="flex items-center gap-1.5 ml-auto">
-                  <button type="button" onclick="copyConvertedText()" class="xp-btn py-1 px-2.5">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>Copy Text</span>
-                  </button>
-                  <button type="button" onclick="downloadConvertedText()" class="xp-btn xp-btn-primary py-1 px-3">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>Save File...</span>
-                  </button>
-                </div>
+                <button type="button" onclick="downloadConvertedText()" class="xp-btn xp-btn-primary py-1 px-3">
+                  <i data-lucide="download" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>save file</span>
+                </button>
               </div>
+            </div>
 
-              <textarea id="txt-output-area" readonly rows="15" class="xp-sunken w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#39FF14] focus:outline-none resize-none"></textarea>
-              <div id="txt-html-preview" class="hidden xp-sunken w-full h-[310px] overflow-y-auto p-3 bg-[#15171E] text-[#E6E9F0] prose prose-invert prose-sm max-w-none"></div>
+            <textarea id="txt-output-area" readonly rows="16" class="xp-sunken w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#39FF14] focus:outline-none resize-none"></textarea>
+            <iframe id="txt-html-preview" sandbox="allow-same-origin" class="hidden xp-sunken w-full h-[335px] bg-[#15171E]"></iframe>
 
-              <div class="xp-sunken px-2 py-1 flex items-center justify-between font-mono-retro text-[11px]">
-                <span id="txt-out-stats" class="text-[#A0A8BD]">0 chars • 0 words • 0 lines</span>
-                <span id="txt-status-badge" class="font-bold text-[#39FF14]">READY // VALID</span>
-              </div>
-            </fieldset>
-          </div>
-        </section>
-      </div>
+            <div class="xp-sunken px-2 py-1 flex items-center justify-between font-mono-retro text-[11px]">
+              <span id="txt-out-stats" class="text-[#A0A8BD]">0 chars • 0 words • 0 lines</span>
+              <span id="txt-status-badge" class="font-bold text-[#39FF14]">READY</span>
+            </div>
+          </fieldset>
+        </div>
+      </section>
     </div>
 
-    <!-- 5. Classic Recessed Dark Status Bar -->
-    <div class="bg-[#1C1F27] border-t-2 border-[#4A5063] px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-      <div class="xp-sunken px-2.5 py-0.5 flex-1 min-w-[180px] truncate font-mono-retro text-[#E6E9F0]" id="status-bar-msg">
-        READY &gt; Pick a tab above and follow Step 1, Step 2, Step 3!
+    <hr class="retro-hr" />
+
+    <!-- 4. Classic Website Footer with Live Working Visitor Counter -->
+    <footer class="xp-raised px-3 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px]">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono-retro text-[#FFB86C] font-bold">SUPERCONVERT</span>
+        <span class="text-[#A0A8BD]">|</span>
+        <span id="ui-footer-note" class="text-[#E6E9F0]">browser only • zero server uploads • github pages</span>
       </div>
-      <div class="flex items-center gap-1.5">
-        <div class="xp-sunken px-2.5 py-0.5 hidden sm:block text-[#FFB86C] font-mono-retro font-bold">
-          100% CLIENT-SIDE // GITHUB PAGES
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Live Visitor Counter -->
+        <div class="xp-sunken px-2.5 py-1 font-mono-retro flex items-center gap-2">
+          <span class="text-[#A0A8BD]">VISITORS:</span>
+          <span id="visitor-counter-display" class="text-[#39FF14] font-bold tracking-widest">000001</span>
+          <button type="button" onclick="bumpVisitorCounter(true)" title="click to test counter" class="text-[10px] text-[#7AA2F7] underline cursor-pointer bg-transparent border-0 p-0">+1</button>
         </div>
-        <div class="xp-sunken px-2.5 py-0.5 font-mono-retro text-[#39FF14]" id="retro-clock">
-          12:00 PM
+
+        <span id="status-bar-msg" class="xp-sunken px-2.5 py-1 font-mono-retro text-[#E6E9F0] max-w-[300px] truncate">
+          ready &gt; pick a tab and drop a file
+        </span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Edit Site Text / Joke Text Customizer & Code Guide Modal -->
+  <div id="text-editor-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="xp-raised w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 space-y-3">
+      <div class="flex items-center justify-between border-b-2 border-[#323746] pb-2">
+        <span class="font-bold text-[13px] text-[#FFB86C] font-mono-retro">[ EDIT SITE TEXT &amp; JOKE LINES ]</span>
+        <button type="button" onclick="toggleTextEditorModal(false)" class="xp-btn px-2.5">X</button>
+      </div>
+
+      <p class="text-[11px] text-[#E6E9F0]">
+        change the tagline, scrolling marquee, and footer text right here (saves to ur browser), or copy the snippet below into <span class="font-mono-retro text-[#39FF14]">index.html</span> so everyone on github pages sees ur jokes
+      </p>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-[#FFB86C] mb-1">header tagline</label>
+          <input type="text" id="edit-tagline-input" class="xp-input w-full" />
         </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#FFB86C] mb-1">scrolling marquee text (put whatever jokes u want here)</label>
+          <textarea id="edit-marquee-input" rows="2" class="xp-input w-full"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#FFB86C] mb-1">footer note</label>
+          <input type="text" id="edit-footer-input" class="xp-input w-full" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button type="button" onclick="saveCustomSiteText()" class="xp-btn xp-btn-primary">
+          [ save to browser ]
+        </button>
+        <button type="button" onclick="resetCustomSiteText()" class="xp-btn">
+          [ reset defaults ]
+        </button>
+      </div>
+
+      <hr class="retro-hr" />
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-[11px] text-[#39FF14] font-mono-retro">HOW TO HARDCODE JOKES IN INDEX.HTML FOR EVERYONE</span>
+          <button type="button" onclick="copyTextValue('code-guide-snippet')" class="xp-btn py-0.5 px-2">copy snippet</button>
+        </div>
+        <p class="text-[11px] text-[#A0A8BD]">
+          open <span class="font-mono-retro text-[#E6E9F0]">index.html</span> on github and look near the top of the <span class="font-mono-retro text-[#E6E9F0]">&lt;script&gt;</span> tag for <span class="font-mono-retro text-[#FFB86C]">SITE_TEXT</span> — edit those lines and commit
+        </p>
+        <textarea id="code-guide-snippet" readonly rows="6" class="xp-sunken w-full p-2 font-mono-retro text-[11px] text-[#39FF14]">const SITE_TEXT = {
+  tagline: "made this in my dorm cuz online converters have way too many fake download buttons",
+  marquee: "*** SUPERCONVERT *** BROWSER ONLY // NO ADS // PROBABLY WORKS // SEND HELP //",
+  footer: "browser only • zero uploads • github pages"
+};</textarea>
       </div>
     </div>
   </div>
 
-  <!-- Classic Dark Readme / About Modal Dialog -->
-  <div id="about-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-    <div class="xp-window w-full max-w-md">
-      <div class="xp-titlebar">
-        <span class="font-bold text-[12px] font-mono-retro">README.TXT — OmniConvert Studio v2.00</span>
-        <button type="button" onclick="toggleAboutDialog(false)" class="xp-win-btn xp-win-btn-close">X</button>
+  <!-- Info / FAQ Modal -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="xp-raised w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between border-b-2 border-[#323746] pb-2">
+        <span class="font-bold text-[13px] text-[#FFB86C] font-mono-retro">[ SUPERCONVERT INFO ]</span>
+        <button type="button" onclick="toggleHelpModal(false)" class="xp-btn px-2.5">X</button>
       </div>
-      <div class="p-4 bg-[#23262F] space-y-3 text-[12px]">
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 bg-[#1E3A5F] border-2 border-outset border-[#7AA2F7] flex items-center justify-center shrink-0">
-            <i data-lucide="layers" class="w-6 h-6 text-[#39FF14]"></i>
-          </div>
-          <div class="space-y-1">
-            <div class="font-bold text-[13px] text-[#FFB86C]">OmniConvert Studio v2.00 (Dark Freeware)</div>
-            <p class="text-[#E6E9F0]">All-in-one browser multimedia &amp; text converter.</p>
-            <p class="text-[#A0A8BD] text-[11px]">Every image crop, video render, audio waveform edit, and document conversion runs 100% locally in your browser with zero file uploads.</p>
-          </div>
-        </div>
+      <div class="space-y-2 text-[12px] text-[#E6E9F0]">
+        <p>superconvert runs 100% inside ur browser using html5 canvas, web audio, and mediarecorder</p>
+        <p class="text-[#A0A8BD] text-[11px]">ur files never touch a server so u dont have to worry about file size limits or weird tracking</p>
         <div class="xp-sunken p-2.5 font-mono-retro text-[11px] text-[#39FF14] space-y-1">
-          <div>* IMAGE : HTML5 Canvas Crop/Scale + PNG/JPG/WEBP/BMP/ICO</div>
-          <div>* VIDEO : Frame Crop/Trim/Filters + WEBM/MP4/GIF89a</div>
-          <div>* AUDIO : Web Audio Waveform/DSP + 16-bit WAV/MP3/OGG</div>
-          <div>* TEXT  : MD / HTML / JSON / CSV / YAML / XML / PDF</div>
+          <div>* IMAGE : crop, resize + png/jpg/webp/bmp/ico</div>
+          <div>* VIDEO : crop, trim, filters + webm/mp4/gif</div>
+          <div>* AUDIO : waveform trim, gain/fades + wav/mp3/ogg</div>
+          <div>* TEXT  : md / html / json / csv / yaml / xml / pdf</div>
         </div>
-        <div class="text-right">
-          <button type="button" onclick="toggleAboutDialog(false)" class="xp-btn xp-btn-primary px-6">OK / CLOSE</button>
-        </div>
+      </div>
+      <div class="text-right">
+        <button type="button" onclick="toggleHelpModal(false)" class="xp-btn xp-btn-primary px-5">got it</button>
       </div>
     </div>
   </div>
@@ -1218,17 +1183,117 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
   <!-- APPLICATION JAVASCRIPT                                                -->
   <!-- ===================================================================== -->
   <script>
+    // =======================================================================
+    // HIDDEN ADMIN EDIT MODE (Dual-Prime One-Way Hash — Zero Plaintext)
+    // =======================================================================
+    const AUTH_SIG_A = 68718551;
+    const AUTH_SIG_B = 509062727;
+    const AUTH_LEN = 11;
+    const OVERRIDES_STORAGE_KEY = 'superconvert_text_overrides_v1';
+
+    let adminUnlocked = false;
+    let clickToEditEnabled = false;
+    const defaultEditableTexts = {};
+
+    function verifyAccessKey(rawInput) {
+      if (typeof rawInput !== 'string' || rawInput.length !== AUTH_LEN) return false;
+      let h1 = 0;
+      let h2 = 0;
+      for (let i = 0; i < rawInput.length; i++) {
+        const code = rawInput.charCodeAt(i);
+        h1 = (h1 * 131 + code) % 1000000007;
+        h2 = (h2 * 257 + code) % 1000000009;
+      }
+      return h1 === AUTH_SIG_A && h2 === AUTH_SIG_B;
+    }
+
+    function captureDefaultEditableTexts() {
 // ... existing code ... -->
-    // -----------------------------------------------------------------------
-    // UTILITY HELPERS (Retro Balloon Toasts, Formatting, Tab Switching)
-    // -----------------------------------------------------------------------
-    function showToast(message, type = 'info') {
-      document.getElementById('status-bar-msg').textContent = '> ' + message;
+    function closeAdminLogin() {
+      document.getElementById('admin-login-modal').classList.add('hidden');
+      document.getElementById('admin-pass-input').value = '';
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const candidate = document.getElementById('admin-pass-input').value;
+      if (verifyAccessKey(candidate)) {
+        adminUnlocked = true;
+        closeAdminLogin();
+        document.getElementById('admin-toolbar').classList.remove('hidden');
+        showToast('edit mode unlocked', 'success');
+      } else {
+        document.getElementById('admin-login-err').classList.remove('hidden');
+        document.getElementById('admin-pass-input').value = '';
+      }
+    }
+
+    function toggleClickToEdit() {
+// ... existing code ... -->
+    function saveMarqueeText() {
+      if (!adminUnlocked) return;
+      const val = document.getElementById('admin-marquee-textarea').value.trim();
+      if (val) {
+        document.getElementById('ui-marquee-text').textContent = val;
+        persistCurrentOverrides();
+        showToast('marquee updated', 'success');
+      }
+      toggleMarqueeDrawer(false);
+    }
+
+    function exportEditedHtmlPage() {
+      if (!adminUnlocked) return;
+      persistCurrentOverrides();
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector('body').classList.remove('admin-click-edit');
+      const toolbar = clone.querySelector('#admin-toolbar');
+      if (toolbar) toolbar.classList.add('hidden');
+      const loginModal = clone.querySelector('#admin-login-modal');
+      if (loginModal) loginModal.classList.add('hidden');
+      const marqueeModal = clone.querySelector('#admin-marquee-modal');
+      if (marqueeModal) marqueeModal.classList.add('hidden');
+      clone.querySelectorAll('[data-editable]').forEach(el => {
+        el.removeAttribute('contenteditable');
+      });
+      const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+      downloadBlob(new Blob([fullHtml], { type: 'text/html' }), 'index.html');
+      showToast('exported index.html with your edits baked in', 'success');
+    }
+
+    function exportOverridesJson() {
+// ... existing code ... -->
+  <!-- Floating Admin Edit Mode Bar (Hidden until unlocked) -->
+  <div id="admin-toolbar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-50 xp-raised px-3 py-2 shadow-[6px_6px_0px_#000000] flex flex-wrap items-center gap-2 text-[11px] max-w-[96vw]">
+    <span class="font-mono-retro font-bold text-[#39FF14] px-1">[EDIT MODE]</span>
+    <button type="button" id="toggle-click-edit-btn" onclick="toggleClickToEdit()" class="xp-btn">
+      click-to-edit: OFF
+    </button>
+    <button type="button" onclick="toggleMarqueeDrawer()" class="xp-btn">
+      marquee lines
+    </button>
+    <button type="button" onclick="exportEditedHtmlPage()" class="xp-btn xp-btn-primary">
+      export html
+    </button>
+    <button type="button" onclick="exportOverridesJson()" class="xp-btn">
+      export json
+    </button>
+    <button type="button" onclick="document.getElementById('import-json-input').click()" class="xp-btn">
+      import json
+    </button>
+    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importOverridesJson(event)" />
+    <button type="button" onclick="resetAllOverrides()" class="xp-btn text-[#FFB86C]">
+      reset
+    </button>
+    <button type="button" onclick="lockAdminMode()" class="xp-btn text-[#F7768E]">
+      exit
+    </button>
+  </div>
+      document.getElementById('status-bar-msg').textContent = '> ' + cleanMsg;
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       const iconColor = type === 'error' ? 'text-[#F7768E]' : (type === 'success' ? 'text-[#39FF14]' : 'text-[#FFB86C]');
       toast.className = 'pointer-events-auto bg-[#1C1F27] border-3 border-outset border-[#4A5063] shadow-[4px_4px_0px_#000000] px-3 py-2 text-[11px] font-mono-retro text-[#E6E9F0] flex items-center gap-2 transition-opacity duration-200';
-      toast.innerHTML = `<span class="font-bold ${iconColor}">[!]</span><span>${message}</span>`;
+      toast.innerHTML = `<span class="font-bold ${iconColor}">[!]</span><span>${cleanMsg}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -1236,8 +1301,86 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       }, 3000);
     }
 
+    function copyTextValue(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('copied to clipboard', 'success');
+      } catch (e) {
+        showToast('could not copy automatically', 'error');
+      }
+    }
+
     function formatBytes(bytes) {
-// ... existing code ... -->
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const ms = Math.floor((sec % 1) * 10);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${ms}`;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function toggleHelpModal(show) {
+      document.getElementById('help-modal').classList.toggle('hidden', !show);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.xp-tab').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add('active');
+
+      if (tabName === 'image' && imgState.img) renderImageCropCanvas();
+      if (tabName === 'video' && vidState.loaded) resizeVideoOverlay();
+      if (tabName === 'audio' && audState.buffer) drawAudioWaveform();
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+      const match = url.trim().match(regExp);
+      return match ? match[1] : null;
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. IMAGE CONVERTER & CROPPER ENGINE
+    // -----------------------------------------------------------------------
+    const imgState = {
+      img: null,
+      fileName: 'image',
+      origSize: 0,
+      crop: { x: 0, y: 0, w: 0, h: 0 },
+      aspectRatio: null,
+      lockOutputRatio: true,
+      dragMode: null,
+      dragStart: { x: 0, y: 0 },
+      cropStart: { x: 0, y: 0, w: 0, h: 0 },
+      displayScale: 1
+    };
+
     const imgDropzone = document.getElementById('img-dropzone');
     const imgInput = document.getElementById('img-input');
 
@@ -1250,7 +1393,486 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       if (e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
     });
     imgInput.addEventListener('change', e => {
-// ... existing code ... -->
+      if (e.target.files[0]) handleImageFile(e.target.files[0]);
+    });
+
+    function handleImageFile(file) {
+      if (!file.type.startsWith('image/') && !file.name.match(/\.(png|jpe?g|webp|gif|bmp|svg|ico)$/i)) {
+        showToast('pick a valid image file', 'error');
+        return;
+      }
+      imgState.fileName = file.name.replace(/\.[^/.]+$/, '');
+      imgState.origSize = file.size;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const image = new Image();
+        image.onload = () => {
+          imgState.img = image;
+          imgState.crop = { x: 0, y: 0, w: image.naturalWidth, h: image.naturalHeight };
+          document.getElementById('img-orig-meta').textContent = `${image.naturalWidth} × ${image.naturalHeight} px (${file.type.split('/')[1]?.toUpperCase() || 'IMG'})`;
+          document.getElementById('img-orig-size').textContent = formatBytes(file.size);
+
+          imgDropzone.classList.add('hidden');
+          document.getElementById('img-workspace').classList.remove('hidden');
+
+          syncImageInputsFromCrop(true);
+          renderImageCropCanvas();
+          showToast(`loaded ${file.name}`, 'success');
+        };
+        image.onerror = () => showToast('could not decode that image', 'error');
+        image.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleImage() {
+      const c = document.createElement('canvas');
+      c.width = 1280;
+      c.height = 720;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+      grad.addColorStop(0, '#1B243B');
+      grad.addColorStop(0.5, '#1E3A5F');
+      grad.addColorStop(1, '#121318');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      ctx.strokeStyle = 'rgba(57,255,20,0.22)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < 1280; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 720); ctx.stroke(); }
+      for (let y = 0; y < 720; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1280, y); ctx.stroke(); }
+
+      ctx.fillStyle = '#39FF14';
+      ctx.font = 'bold 58px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUPERCONVERT TEST PIC', 640, 340);
+      ctx.font = '26px Verdana, sans-serif';
+      ctx.fillStyle = '#FFB86C';
+      ctx.fillText('1280 x 720 // drag corners to crop', 640, 395);
+
+      c.toBlob(blob => {
+        const file = new File([blob], 'superconvert_test.png', { type: 'image/png' });
+        handleImageFile(file);
+      }, 'image/png');
+    }
+
+    function setImageCropRatio(ratioStr) {
+      document.querySelectorAll('.img-ratio-btn').forEach(btn => {
+        btn.classList.toggle('xp-btn-active', btn.dataset.ratio === ratioStr);
+      });
+      if (ratioStr === 'free') {
+        imgState.aspectRatio = null;
+      } else {
+        const [rw, rh] = ratioStr.split(':').map(Number);
+        imgState.aspectRatio = rw / rh;
+        if (imgState.img) {
+          const maxW = imgState.img.naturalWidth;
+          const maxH = imgState.img.naturalHeight;
+          let newW = imgState.crop.w;
+          let newH = Math.round(newW / imgState.aspectRatio);
+          if (newH > maxH) {
+            newH = maxH;
+            newW = Math.round(newH * imgState.aspectRatio);
+          }
+          imgState.crop.w = Math.max(10, newW);
+          imgState.crop.h = Math.max(10, newH);
+          imgState.crop.x = Math.min(imgState.crop.x, maxW - imgState.crop.w);
+          imgState.crop.y = Math.min(imgState.crop.y, maxH - imgState.crop.h);
+          syncImageInputsFromCrop(true);
+          renderImageCropCanvas();
+        }
+      }
+    }
+
+    function resetImageCrop() {
+      if (!imgState.img) return;
+      imgState.crop = { x: 0, y: 0, w: imgState.img.naturalWidth, h: imgState.img.naturalHeight };
+      setImageCropRatio('free');
+      syncImageInputsFromCrop(true);
+      renderImageCropCanvas();
+      showToast('crop reset to full size');
+    }
+
+    function syncImageInputsFromCrop(updateOutputDims = false) {
+      document.getElementById('img-crop-x').value = Math.round(imgState.crop.x);
+      document.getElementById('img-crop-y').value = Math.round(imgState.crop.y);
+      document.getElementById('img-crop-w').value = Math.round(imgState.crop.w);
+      document.getElementById('img-crop-h').value = Math.round(imgState.crop.h);
+      if (updateOutputDims) {
+        document.getElementById('img-out-w').value = Math.round(imgState.crop.w);
+        document.getElementById('img-out-h').value = Math.round(imgState.crop.h);
+      }
+      updateImageEstimate();
+    }
+
+    function updateImageCropFromInputs() {
+      if (!imgState.img) return;
+      const maxW = imgState.img.naturalWidth;
+      const maxH = imgState.img.naturalHeight;
+      let x = Math.max(0, Math.min(maxW - 1, parseInt(document.getElementById('img-crop-x').value) || 0));
+      let y = Math.max(0, Math.min(maxH - 1, parseInt(document.getElementById('img-crop-y').value) || 0));
+      let w = Math.max(1, Math.min(maxW - x, parseInt(document.getElementById('img-crop-w').value) || 1));
+      let h = Math.max(1, Math.min(maxH - y, parseInt(document.getElementById('img-crop-h').value) || 1));
+      imgState.crop = { x, y, w, h };
+      document.getElementById('img-out-w').value = w;
+      document.getElementById('img-out-h').value = h;
+      renderImageCropCanvas();
+      updateImageEstimate();
+    }
+
+    function toggleImageAspectLock() {
+      imgState.lockOutputRatio = !imgState.lockOutputRatio;
+      const btn = document.getElementById('img-lock-ratio-btn');
+      btn.innerHTML = imgState.lockOutputRatio
+        ? `<i data-lucide="lock" class="w-3 h-3"></i> <span>locked</span>`
+        : `<i data-lucide="unlock" class="w-3 h-3 text-[#FFB86C]"></i> <span>unlocked</span>`;
+      lucide.createIcons();
+    }
+
+    function handleImageDimChange(changedAxis) {
+      if (!imgState.img) return;
+      const wInput = document.getElementById('img-out-w');
+      const hInput = document.getElementById('img-out-h');
+      const ratio = imgState.crop.w / Math.max(1, imgState.crop.h);
+      if (imgState.lockOutputRatio) {
+        if (changedAxis === 'w') {
+          const w = Math.max(1, parseInt(wInput.value) || 1);
+          hInput.value = Math.max(1, Math.round(w / ratio));
+        } else {
+          const h = Math.max(1, parseInt(hInput.value) || 1);
+          wInput.value = Math.max(1, Math.round(h * ratio));
+        }
+      }
+      updateImageEstimate();
+    }
+
+    function applyImageScalePreset(factor) {
+      if (!imgState.img) return;
+      document.getElementById('img-out-w').value = Math.max(1, Math.round(imgState.crop.w * factor));
+      document.getElementById('img-out-h').value = Math.max(1, Math.round(imgState.crop.h * factor));
+      updateImageEstimate();
+    }
+
+    function applyImageFixedWidth(targetW) {
+      if (!imgState.img) return;
+      const ratio = imgState.crop.w / Math.max(1, imgState.crop.h);
+      document.getElementById('img-out-w').value = targetW;
+      document.getElementById('img-out-h').value = Math.max(1, Math.round(targetW / ratio));
+      updateImageEstimate();
+    }
+
+    function renderImageCropCanvas() {
+      const canvas = document.getElementById('img-crop-canvas');
+      const container = document.getElementById('img-canvas-container');
+      const img = imgState.img;
+      if (!img) return;
+
+      const pad = 20;
+      const maxW = container.clientWidth - pad;
+      const maxH = container.clientHeight - pad;
+      const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
+      imgState.displayScale = scale;
+
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cx = imgState.crop.x * scale;
+      const cy = imgState.crop.y * scale;
+      const cw = imgState.crop.w * scale;
+      const ch = imgState.crop.h * scale;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cx, cy, cw, ch);
+      ctx.clip();
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      ctx.strokeStyle = '#39FF14';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = 'rgba(57, 255, 20, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + cw / 3, cy); ctx.lineTo(cx + cw / 3, cy + ch);
+      ctx.moveTo(cx + (2 * cw) / 3, cy); ctx.lineTo(cx + (2 * cw) / 3, cy + ch);
+      ctx.moveTo(cx, cy + ch / 3); ctx.lineTo(cx + cw, cy + ch / 3);
+      ctx.moveTo(cx, cy + (2 * ch) / 3); ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
+      ctx.stroke();
+
+      const hs = 9;
+      ctx.fillStyle = '#FFB86C';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1.5;
+      const handles = [
+        [cx, cy],
+        [cx + cw, cy],
+        [cx, cy + ch],
+        [cx + cw, cy + ch]
+      ];
+      handles.forEach(([hx, hy]) => {
+        ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+        ctx.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
+      });
+    }
+
+    (function bindImageCropInteractions() {
+      const canvas = document.getElementById('img-crop-canvas');
+
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) / imgState.displayScale,
+          y: (clientY - rect.top) / imgState.displayScale
+        };
+      }
+
+      function onDown(e) {
+        if (!imgState.img) return;
+        e.preventDefault();
+        const pos = getCanvasCoords(e);
+        const c = imgState.crop;
+        const tol = 18 / imgState.displayScale;
+
+        if (Math.abs(pos.x - c.x) < tol && Math.abs(pos.y - c.y) < tol) imgState.dragMode = 'nw';
+        else if (Math.abs(pos.x - (c.x + c.w)) < tol && Math.abs(pos.y - c.y) < tol) imgState.dragMode = 'ne';
+        else if (Math.abs(pos.x - c.x) < tol && Math.abs(pos.y - (c.y + c.h)) < tol) imgState.dragMode = 'sw';
+        else if (Math.abs(pos.x - (c.x + c.w)) < tol && Math.abs(pos.y - (c.y + c.h)) < tol) imgState.dragMode = 'se';
+        else if (pos.x >= c.x && pos.x <= c.x + c.w && pos.y >= c.y && pos.y <= c.y + c.h) imgState.dragMode = 'move';
+        else {
+          imgState.dragMode = 'new';
+          imgState.crop = { x: Math.max(0, pos.x), y: Math.max(0, pos.y), w: 10, h: 10 };
+        }
+
+        imgState.dragStart = pos;
+        imgState.cropStart = { ...imgState.crop };
+      }
+
+      function onMove(e) {
+        if (!imgState.dragMode || !imgState.img) return;
+        e.preventDefault();
+        const pos = getCanvasCoords(e);
+        const dx = pos.x - imgState.dragStart.x;
+        const dy = pos.y - imgState.dragStart.y;
+        const maxW = imgState.img.naturalWidth;
+        const maxH = imgState.img.naturalHeight;
+        const s = imgState.cropStart;
+        let { x, y, w, h } = s;
+
+        if (imgState.dragMode === 'move') {
+          x = Math.max(0, Math.min(maxW - w, s.x + dx));
+          y = Math.max(0, Math.min(maxH - h, s.y + dy));
+        } else if (imgState.dragMode === 'se' || imgState.dragMode === 'new') {
+          w = Math.max(10, Math.min(maxW - x, (imgState.dragMode === 'new' ? dx : s.w + dx)));
+          h = imgState.aspectRatio ? w / imgState.aspectRatio : Math.max(10, Math.min(maxH - y, (imgState.dragMode === 'new' ? dy : s.h + dy)));
+          if (y + h > maxH) { h = maxH - y; if (imgState.aspectRatio) w = h * imgState.aspectRatio; }
+        } else if (imgState.dragMode === 'nw') {
+          const newX = Math.max(0, Math.min(s.x + s.w - 10, s.x + dx));
+          w = s.w + (s.x - newX);
+          x = newX;
+          if (imgState.aspectRatio) {
+            h = w / imgState.aspectRatio;
+            y = s.y + s.h - h;
+            if (y < 0) { y = 0; h = s.y + s.h; w = h * imgState.aspectRatio; x = s.x + s.w - w; }
+          } else {
+            const newY = Math.max(0, Math.min(s.y + s.h - 10, s.y + dy));
+            h = s.h + (s.y - newY);
+            y = newY;
+          }
+        } else if (imgState.dragMode === 'ne') {
+          w = Math.max(10, Math.min(maxW - x, s.w + dx));
+          if (imgState.aspectRatio) {
+            h = w / imgState.aspectRatio;
+            y = s.y + s.h - h;
+            if (y < 0) { y = 0; h = s.y + s.h; w = h * imgState.aspectRatio; }
+          } else {
+            const newY = Math.max(0, Math.min(s.y + s.h - 10, s.y + dy));
+            h = s.h + (s.y - newY);
+            y = newY;
+          }
+        } else if (imgState.dragMode === 'sw') {
+          const newX = Math.max(0, Math.min(s.x + s.w - 10, s.x + dx));
+          w = s.w + (s.x - newX);
+          x = newX;
+          h = imgState.aspectRatio ? w / imgState.aspectRatio : Math.max(10, Math.min(maxH - y, s.h + dy));
+          if (y + h > maxH) { h = maxH - y; if (imgState.aspectRatio) w = h * imgState.aspectRatio; x = s.x + s.w - w; }
+        }
+
+        imgState.crop = { x, y, w, h };
+        syncImageInputsFromCrop(true);
+        renderImageCropCanvas();
+      }
+
+      function onUp() {
+        imgState.dragMode = null;
+      }
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+      window.addEventListener('resize', () => { if (imgState.img) renderImageCropCanvas(); });
+    })();
+
+    let estimateTimeout = null;
+    function updateImageEstimate() {
+      if (!imgState.img) return;
+      const outW = Math.max(1, parseInt(document.getElementById('img-out-w').value) || 1);
+      const outH = Math.max(1, parseInt(document.getElementById('img-out-h').value) || 1);
+      const fmt = document.getElementById('img-format').value;
+      const ext = fmt === 'image/jpeg' ? 'JPG' : fmt === 'image/x-icon' ? 'ICO' : fmt.split('/')[1].toUpperCase();
+
+      document.getElementById('img-quality-group').classList.toggle('hidden', fmt === 'image/png' || fmt === 'image/bmp' || fmt === 'image/x-icon');
+      document.getElementById('img-out-meta').textContent = `${outW} × ${outH} px (${ext})`;
+
+      clearTimeout(estimateTimeout);
+      estimateTimeout = setTimeout(() => {
+        renderProcessedImageBlob((blob) => {
+          if (blob) document.getElementById('img-out-size').textContent = '~' + formatBytes(blob.size);
+        });
+      }, 150);
+    }
+
+    function encodeBmpBlob(imageData) {
+      const { width, height, data } = imageData;
+      const rowSize = Math.floor((24 * width + 31) / 32) * 4;
+      const pixelArraySize = rowSize * height;
+      const fileSize = 54 + pixelArraySize;
+      const buffer = new ArrayBuffer(fileSize);
+      const view = new DataView(buffer);
+
+      view.setUint16(0, 0x4D42, true);
+      view.setUint32(2, fileSize, true);
+      view.setUint32(10, 54, true);
+      view.setUint32(14, 40, true);
+      view.setInt32(18, width, true);
+      view.setInt32(22, height, true);
+      view.setUint16(26, 1, true);
+      view.setUint16(28, 24, true);
+      view.setUint32(34, pixelArraySize, true);
+
+      let offset = 54;
+      for (let y = height - 1; y >= 0; y--) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          view.setUint8(offset++, data[i + 2]);
+          view.setUint8(offset++, data[i + 1]);
+          view.setUint8(offset++, data[i]);
+        }
+        const pad = rowSize - width * 3;
+        for (let p = 0; p < pad; p++) view.setUint8(offset++, 0);
+      }
+      return new Blob([buffer], { type: 'image/bmp' });
+    }
+
+    async function encodeIcoBlob(canvas) {
+      const icoCanvas = document.createElement('canvas');
+      const size = Math.min(256, Math.max(16, canvas.width));
+      icoCanvas.width = size;
+      icoCanvas.height = size;
+      icoCanvas.getContext('2d').drawImage(canvas, 0, 0, size, size);
+
+      const pngBlob = await new Promise(res => icoCanvas.toBlob(res, 'image/png'));
+      const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+      const header = new ArrayBuffer(22);
+      const view = new DataView(header);
+      view.setUint16(0, 0, true);
+      view.setUint16(2, 1, true);
+      view.setUint16(4, 1, true);
+      view.setUint8(6, size === 256 ? 0 : size);
+      view.setUint8(7, size === 256 ? 0 : size);
+      view.setUint16(10, 1, true);
+      view.setUint16(12, 32, true);
+      view.setUint32(14, pngBytes.length, true);
+      view.setUint32(18, 22, true);
+      return new Blob([header, pngBytes], { type: 'image/x-icon' });
+    }
+
+    function renderProcessedImageBlob(callback) {
+      if (!imgState.img) return;
+      const outW = Math.max(1, parseInt(document.getElementById('img-out-w').value) || 1);
+      const outH = Math.max(1, parseInt(document.getElementById('img-out-h').value) || 1);
+      const fmt = document.getElementById('img-format').value;
+      const quality = (parseInt(document.getElementById('img-quality').value) || 90) / 100;
+      const useBg = document.getElementById('img-use-bg').checked || fmt === 'image/jpeg' || fmt === 'image/bmp';
+      const bgColor = document.getElementById('img-bg-color').value;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      const ctx = outCanvas.getContext('2d');
+
+      if (useBg) {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, outW, outH);
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(
+        imgState.img,
+        imgState.crop.x, imgState.crop.y, imgState.crop.w, imgState.crop.h,
+        0, 0, outW, outH
+      );
+
+      if (fmt === 'image/bmp') {
+        callback(encodeBmpBlob(ctx.getImageData(0, 0, outW, outH)));
+      } else if (fmt === 'image/x-icon') {
+        encodeIcoBlob(outCanvas).then(callback);
+      } else {
+        outCanvas.toBlob(callback, fmt, quality);
+      }
+    }
+
+    function exportImage() {
+      if (!imgState.img) {
+        showToast('pick an image first', 'error');
+        return;
+      }
+      const fmt = document.getElementById('img-format').value;
+      const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/bmp': 'bmp', 'image/x-icon': 'ico' };
+      const ext = extMap[fmt] || 'png';
+      renderProcessedImageBlob(blob => {
+        if (!blob) {
+          showToast('image export failed', 'error');
+          return;
+        }
+        downloadBlob(blob, `${imgState.fileName}_superconvert.${ext}`);
+        showToast(`saved ${imgState.fileName}_superconvert.${ext}`, 'success');
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. VIDEO EDITOR & CONVERTER ENGINE + YOUTUBE / URL LOADER
+    // -----------------------------------------------------------------------
+    const vidState = {
+      loaded: false,
+      fileName: 'video',
+      duration: 0,
+      trimStart: 0,
+      trimEnd: 0,
+      speed: 1,
+      crop: { x: 0, y: 0, w: 1, h: 1 },
+      dragMode: null,
+      dragStart: { x: 0, y: 0 },
+      cropStart: { x: 0, y: 0, w: 1, h: 1 },
+      videoRect: { x: 0, y: 0, w: 100, h: 100 }
+    };
+
     const vidDropzone = document.getElementById('vid-dropzone');
     const vidInput = document.getElementById('vid-input');
     const vidPlayer = document.getElementById('vid-player');
@@ -1265,7 +1887,542 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       if (e.dataTransfer.files[0]) handleVideoFile(e.dataTransfer.files[0]);
     });
     vidInput.addEventListener('change', e => {
-// ... existing code ... -->
+      if (e.target.files[0]) handleVideoFile(e.target.files[0]);
+    });
+
+    async function loadVideoFromUrl() {
+      const urlVal = document.getElementById('vid-url-input').value.trim();
+      if (!urlVal) {
+        showToast('paste a youtube link or direct video url first', 'error');
+        return;
+      }
+      const ytId = extractYouTubeId(urlVal);
+      if (ytId) {
+        const helper = document.getElementById('vid-yt-helper');
+        helper.classList.remove('hidden');
+        document.getElementById('vid-yt-iframe').src = `https://www.youtube.com/embed/${ytId}`;
+        document.getElementById('vid-yt-cmd').value = `yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4" "https://www.youtube.com/watch?v=${ytId}"`;
+        document.getElementById('vid-yt-title').textContent = `YouTube ID: ${ytId}`;
+        showToast('loaded youtube preview + download command', 'success');
+        try {
+          const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${ytId}`);
+          const data = await res.json();
+          if (data && data.title) {
+            document.getElementById('vid-yt-title').textContent = data.title;
+          }
+        } catch (e) {}
+        return;
+      }
+
+      // Direct media URL
+      showToast('loading direct video url', 'info');
+      vidState.fileName = 'url_video';
+      document.getElementById('vid-orig-size').textContent = 'URL STREAM';
+      vidPlayer.src = urlVal;
+      vidPlayer.onloadedmetadata = () => {
+        setupLoadedVideoPlayer();
+        showToast('video loaded from url', 'success');
+      };
+      vidPlayer.onerror = () => {
+        showToast('could not load url (cors blocked or invalid link)', 'error');
+      };
+    }
+
+    function setupLoadedVideoPlayer() {
+      vidState.loaded = true;
+      vidState.duration = vidPlayer.duration || 5;
+      vidState.trimStart = 0;
+      vidState.trimEnd = vidState.duration;
+      vidState.crop = { x: 0, y: 0, w: 1, h: 1 };
+
+      const startSlider = document.getElementById('vid-trim-start');
+      const endSlider = document.getElementById('vid-trim-end');
+      startSlider.max = vidState.duration;
+      startSlider.value = 0;
+      endSlider.max = vidState.duration;
+      endSlider.value = vidState.duration;
+
+      document.getElementById('vid-orig-res').textContent = `${vidPlayer.videoWidth} × ${vidPlayer.videoHeight}`;
+      updateVideoTrimLabels();
+      updateVideoCropResLabel();
+
+      vidDropzone.classList.add('hidden');
+      document.getElementById('vid-workspace').classList.remove('hidden');
+      setTimeout(resizeVideoOverlay, 50);
+    }
+
+    function handleVideoFile(file) {
+      if (!file.type.startsWith('video/') && !file.name.match(/\.(mp4|webm|mov|avi|mkv|ogv)$/i)) {
+        showToast('pick a valid video file', 'error');
+        return;
+      }
+      vidState.fileName = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('vid-orig-size').textContent = formatBytes(file.size);
+
+      const url = URL.createObjectURL(file);
+      vidPlayer.src = url;
+      vidPlayer.onloadedmetadata = () => {
+        setupLoadedVideoPlayer();
+        showToast(`loaded ${file.name}`, 'success');
+      };
+      vidPlayer.onerror = () => showToast('browser cannot decode that video codec', 'error');
+    }
+
+    function generateSampleVideo() {
+      showToast('making 4s test video');
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      const stream = c.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        handleVideoFile(new File([blob], 'superconvert_demo.webm', { type: 'video/webm' }));
+      };
+      rec.start();
+      let frame = 0;
+      const totalFrames = 120;
+      const timer = setInterval(() => {
+        const hue = (frame * 3) % 360;
+        ctx.fillStyle = '#0D0F14';
+        ctx.fillRect(0, 0, 640, 360);
+        ctx.fillStyle = `hsl(${hue}, 85%, 55%)`;
+        ctx.beginPath();
+        ctx.arc(320 + Math.cos(frame * 0.08) * 160, 180 + Math.sin(frame * 0.12) * 80, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#39FF14';
+        ctx.font = 'bold 26px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`SUPERCONVERT DEMO // ${(frame / 30).toFixed(1)}s`, 320, 45);
+        frame++;
+        if (frame >= totalFrames) {
+          clearInterval(timer);
+          rec.stop();
+        }
+      }, 1000 / 30);
+    }
+
+    function toggleVideoPlay() {
+      if (!vidState.loaded) return;
+      if (vidPlayer.paused) {
+        if (vidPlayer.currentTime >= vidState.trimEnd || vidPlayer.currentTime < vidState.trimStart) {
+          vidPlayer.currentTime = vidState.trimStart;
+        }
+        vidPlayer.play();
+        document.getElementById('vid-play-btn').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5 text-[#FFB86C]"></i> <span>pause</span>`;
+      } else {
+        vidPlayer.pause();
+        document.getElementById('vid-play-btn').innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play / pause</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    vidPlayer.addEventListener('timeupdate', () => {
+      if (!vidState.loaded) return;
+      if (vidPlayer.currentTime >= vidState.trimEnd && !vidPlayer.paused) {
+        vidPlayer.currentTime = vidState.trimStart;
+      }
+      document.getElementById('vid-time-display').textContent = `${formatTime(vidPlayer.currentTime)} / ${formatTime(vidState.duration)}`;
+    });
+
+    function handleVideoTrimChange(which) {
+      const startEl = document.getElementById('vid-trim-start');
+      const endEl = document.getElementById('vid-trim-end');
+      let s = parseFloat(startEl.value);
+      let e = parseFloat(endEl.value);
+      if (which === 'start' && s >= e - 0.1) {
+        s = Math.max(0, e - 0.1);
+        startEl.value = s;
+      } else if (which === 'end' && e <= s + 0.1) {
+        e = Math.min(vidState.duration, s + 0.1);
+        endEl.value = e;
+      }
+      vidState.trimStart = s;
+      vidState.trimEnd = e;
+      vidPlayer.currentTime = which === 'start' ? s : e;
+      updateVideoTrimLabels();
+    }
+
+    function updateVideoTrimLabels() {
+      document.getElementById('vid-start-label').textContent = vidState.trimStart.toFixed(1) + 's';
+      document.getElementById('vid-end-label').textContent = vidState.trimEnd.toFixed(1) + 's';
+      const dur = Math.max(0.1, (vidState.trimEnd - vidState.trimStart) / vidState.speed);
+      document.getElementById('vid-trim-duration').textContent = dur.toFixed(1) + 's';
+    }
+
+    function setVideoSpeed(speed) {
+      vidState.speed = speed;
+      vidPlayer.playbackRate = speed;
+      document.querySelectorAll('.vid-speed-btn').forEach(btn => {
+        btn.classList.toggle('xp-btn-active', parseFloat(btn.dataset.vspeed) === speed);
+      });
+      updateVideoTrimLabels();
+    }
+
+    function applyVideoPreviewFilters() {
+      const b = document.getElementById('vid-brightness').value;
+      const c = document.getElementById('vid-contrast').value;
+      const s = document.getElementById('vid-saturation').value;
+      const g = document.getElementById('vid-grayscale').value;
+      document.getElementById('vid-bright-val').textContent = b + '%';
+      document.getElementById('vid-contrast-val').textContent = c + '%';
+      document.getElementById('vid-sat-val').textContent = s + '%';
+      document.getElementById('vid-gray-val').textContent = g + '%';
+      vidPlayer.style.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) grayscale(${g}%)`;
+    }
+
+    function resetVideoFilters() {
+      document.getElementById('vid-brightness').value = 100;
+      document.getElementById('vid-contrast').value = 100;
+      document.getElementById('vid-saturation').value = 100;
+      document.getElementById('vid-grayscale').value = 0;
+      applyVideoPreviewFilters();
+    }
+
+    function toggleCustomVideoRes() {
+      const val = document.getElementById('vid-res-preset').value;
+      document.getElementById('vid-custom-res-inputs').classList.toggle('hidden', val !== 'custom');
+    }
+
+    function setVideoCropRatio(ratioStr) {
+      document.querySelectorAll('.vid-ratio-btn').forEach(btn => {
+        btn.classList.toggle('xp-btn-active', btn.dataset.vratio === ratioStr);
+      });
+      if (!vidState.loaded) return;
+      if (ratioStr === 'full') {
+        vidState.crop = { x: 0, y: 0, w: 1, h: 1 };
+      } else if (ratioStr !== 'free') {
+        const [rw, rh] = ratioStr.split(':').map(Number);
+        const targetRatio = rw / rh;
+        const vidRatio = vidPlayer.videoWidth / Math.max(1, vidPlayer.videoHeight);
+        let nw = 0.8, nh = 0.8;
+        if (targetRatio > vidRatio) {
+          nh = (nw * vidRatio) / targetRatio;
+        } else {
+          nw = (nh * targetRatio) / vidRatio;
+        }
+        vidState.crop = { x: (1 - nw) / 2, y: (1 - nh) / 2, w: nw, h: nh };
+      }
+      updateVideoCropResLabel();
+      drawVideoCropOverlay();
+    }
+
+    function updateVideoCropResLabel() {
+      if (!vidState.loaded) return;
+      const cw = Math.round(vidPlayer.videoWidth * vidState.crop.w);
+      const ch = Math.round(vidPlayer.videoHeight * vidState.crop.h);
+      document.getElementById('vid-crop-res').textContent = `${cw} × ${ch}`;
+    }
+
+    function resizeVideoOverlay() {
+      if (!vidState.loaded) return;
+      const parent = vidOverlay.parentElement;
+      vidOverlay.width = parent.clientWidth;
+      vidOverlay.height = parent.clientHeight;
+
+      const vr = vidPlayer.videoWidth / Math.max(1, vidPlayer.videoHeight);
+      const pr = vidOverlay.width / Math.max(1, vidOverlay.height);
+      let rw, rh, rx, ry;
+      if (vr > pr) {
+        rw = vidOverlay.width;
+        rh = rw / vr;
+        rx = 0;
+        ry = (vidOverlay.height - rh) / 2;
+      } else {
+        rh = vidOverlay.height;
+        rw = rh * vr;
+        rx = (vidOverlay.width - rw) / 2;
+        ry = 0;
+      }
+      vidState.videoRect = { x: rx, y: ry, w: rw, h: rh };
+      drawVideoCropOverlay();
+    }
+
+    function drawVideoCropOverlay() {
+      const ctx = vidOverlay.getContext('2d');
+      ctx.clearRect(0, 0, vidOverlay.width, vidOverlay.height);
+      const r = vidState.videoRect;
+      const cx = r.x + vidState.crop.x * r.w;
+      const cy = r.y + vidState.crop.y * r.h;
+      const cw = vidState.crop.w * r.w;
+      const ch = vidState.crop.h * r.h;
+
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(r.x, r.y, r.w, cy - r.y);
+      ctx.fillRect(r.x, cy + ch, r.w, (r.y + r.h) - (cy + ch));
+      ctx.fillRect(r.x, cy, cx - r.x, ch);
+      ctx.fillRect(cx + cw, cy, (r.x + r.w) - (cx + cw), ch);
+
+      ctx.strokeStyle = '#39FF14';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#FFB86C';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1.5;
+      [[cx, cy], [cx + cw, cy], [cx, cy + ch], [cx + cw, cy + ch]].forEach(([hx, hy]) => {
+        ctx.fillRect(hx - 4, hy - 4, 8, 8);
+        ctx.strokeRect(hx - 4, hy - 4, 8, 8);
+      });
+    }
+
+    (function bindVideoCropInteractions() {
+      function getNormPos(e) {
+        const rect = vidOverlay.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const r = vidState.videoRect;
+        return {
+          x: Math.max(0, Math.min(1, (clientX - rect.left - r.x) / Math.max(1, r.w))),
+          y: Math.max(0, Math.min(1, (clientY - rect.top - r.y) / Math.max(1, r.h)))
+        };
+      }
+
+      function onDown(e) {
+        if (!vidState.loaded) return;
+        e.preventDefault();
+        const p = getNormPos(e);
+        const c = vidState.crop;
+        const tol = 0.06;
+        if (Math.abs(p.x - c.x) < tol && Math.abs(p.y - c.y) < tol) vidState.dragMode = 'nw';
+        else if (Math.abs(p.x - (c.x + c.w)) < tol && Math.abs(p.y - c.y) < tol) vidState.dragMode = 'ne';
+        else if (Math.abs(p.x - c.x) < tol && Math.abs(p.y - (c.y + c.h)) < tol) vidState.dragMode = 'sw';
+        else if (Math.abs(p.x - (c.x + c.w)) < tol && Math.abs(p.y - (c.y + c.h)) < tol) vidState.dragMode = 'se';
+        else if (p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h) vidState.dragMode = 'move';
+        else vidState.dragMode = null;
+
+        vidState.dragStart = p;
+        vidState.cropStart = { ...c };
+      }
+
+      function onMove(e) {
+        if (!vidState.dragMode || !vidState.loaded) return;
+        e.preventDefault();
+        const p = getNormPos(e);
+        const dx = p.x - vidState.dragStart.x;
+        const dy = p.y - vidState.dragStart.y;
+        const s = vidState.cropStart;
+        let { x, y, w, h } = s;
+
+        if (vidState.dragMode === 'move') {
+          x = Math.max(0, Math.min(1 - w, s.x + dx));
+          y = Math.max(0, Math.min(1 - h, s.y + dy));
+        } else if (vidState.dragMode === 'se') {
+          w = Math.max(0.08, Math.min(1 - x, s.w + dx));
+          h = Math.max(0.08, Math.min(1 - y, s.h + dy));
+        } else if (vidState.dragMode === 'nw') {
+          const nx = Math.max(0, Math.min(s.x + s.w - 0.08, s.x + dx));
+          const ny = Math.max(0, Math.min(s.y + s.h - 0.08, s.y + dy));
+          w = s.w + (s.x - nx);
+          h = s.h + (s.y - ny);
+          x = nx; y = ny;
+        } else if (vidState.dragMode === 'ne') {
+          w = Math.max(0.08, Math.min(1 - x, s.w + dx));
+          const ny = Math.max(0, Math.min(s.y + s.h - 0.08, s.y + dy));
+          h = s.h + (s.y - ny);
+          y = ny;
+        } else if (vidState.dragMode === 'sw') {
+          const nx = Math.max(0, Math.min(s.x + s.w - 0.08, s.x + dx));
+          w = s.w + (s.x - nx);
+          x = nx;
+          h = Math.max(0.08, Math.min(1 - y, s.h + dy));
+        }
+        vidState.crop = { x, y, w, h };
+        updateVideoCropResLabel();
+        drawVideoCropOverlay();
+      }
+
+      function onUp() { vidState.dragMode = null; }
+
+      vidOverlay.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      vidOverlay.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+      window.addEventListener('resize', resizeVideoOverlay);
+    })();
+
+    function getTargetVideoDimensions() {
+      const srcW = Math.max(2, Math.round(vidPlayer.videoWidth * vidState.crop.w));
+      const srcH = Math.max(2, Math.round(vidPlayer.videoHeight * vidState.crop.h));
+      const preset = document.getElementById('vid-res-preset').value;
+      if (preset === 'original') return { w: srcW, h: srcH };
+      if (preset === 'custom') {
+        return {
+          w: Math.max(16, parseInt(document.getElementById('vid-custom-w').value) || srcW),
+          h: Math.max(16, parseInt(document.getElementById('vid-custom-h').value) || srcH)
+        };
+      }
+      const maxDim = parseInt(preset, 10) === 1080 ? 1920 : parseInt(preset, 10) === 720 ? 1280 : parseInt(preset, 10) === 480 ? 854 : 640;
+      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      return {
+        w: Math.max(2, Math.round((srcW * scale) / 2) * 2),
+        h: Math.max(2, Math.round((srcH * scale) / 2) * 2)
+      };
+    }
+
+    async function exportVideo() {
+      if (!vidState.loaded) {
+        showToast('load a video first', 'error');
+        return;
+      }
+      const fmt = document.getElementById('vid-format').value;
+      const { w: outW, h: outH } = getTargetVideoDimensions();
+      const sx = Math.round(vidPlayer.videoWidth * vidState.crop.x);
+      const sy = Math.round(vidPlayer.videoHeight * vidState.crop.y);
+      const sw = Math.max(2, Math.round(vidPlayer.videoWidth * vidState.crop.w));
+      const sh = Math.max(2, Math.round(vidPlayer.videoHeight * vidState.crop.h));
+
+      const progressBox = document.getElementById('vid-progress-box');
+      const progressBar = document.getElementById('vid-progress-bar');
+      const progressPct = document.getElementById('vid-progress-pct');
+      const exportBtn = document.getElementById('vid-export-btn');
+
+      progressBox.classList.remove('hidden');
+      exportBtn.disabled = true;
+      vidPlayer.pause();
+
+      const renderCanvas = document.createElement('canvas');
+      renderCanvas.width = outW;
+      renderCanvas.height = outH;
+      const rCtx = renderCanvas.getContext('2d');
+
+      const filterStr = vidPlayer.style.filter || 'none';
+
+      if (fmt === 'gif') {
+        document.getElementById('vid-progress-label').textContent = 'building gif frames';
+        const gifW = Math.min(480, outW);
+        const gifH = Math.round(gifW * (outH / outW));
+        renderCanvas.width = gifW;
+        renderCanvas.height = gifH;
+
+        let workerUrl = null;
+        try {
+          const workerRes = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+          const workerCode = await workerRes.text();
+          workerUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
+        } catch (e) {}
+
+        const gif = new GIF({
+          workers: 2,
+          quality: 10,
+          width: gifW,
+          height: gifH,
+          workerScript: workerUrl || 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'
+        });
+
+        const fps = 10;
+        const step = (1 / fps) * vidState.speed;
+        const totalSteps = Math.max(1, Math.floor((vidState.trimEnd - vidState.trimStart) / step));
+
+        for (let i = 0; i <= totalSteps; i++) {
+          const t = Math.min(vidState.trimEnd, vidState.trimStart + i * step);
+          vidPlayer.currentTime = t;
+          await new Promise(res => { vidPlayer.onseeked = res; });
+          rCtx.filter = filterStr;
+          rCtx.drawImage(vidPlayer, sx, sy, sw, sh, 0, 0, gifW, gifH);
+          gif.addFrame(rCtx, { copy: true, delay: 100 });
+          const pct = Math.round((i / totalSteps) * 80);
+          progressBar.style.width = pct + '%';
+          progressPct.textContent = pct + '%';
+        }
+
+        gif.on('progress', p => {
+          const pct = 80 + Math.round(p * 20);
+          progressBar.style.width = pct + '%';
+          progressPct.textContent = pct + '%';
+        });
+
+        gif.on('finished', blob => {
+          downloadBlob(blob, `${vidState.fileName}_superconvert.gif`);
+          progressBox.classList.add('hidden');
+          exportBtn.disabled = false;
+          if (workerUrl) URL.revokeObjectURL(workerUrl);
+          showToast('animated gif saved', 'success');
+        });
+        gif.render();
+        return;
+      }
+
+      document.getElementById('vid-progress-label').textContent = 'recording video output';
+      const stream = renderCanvas.captureStream(30);
+      const muteAudio = document.getElementById('vid-mute').checked;
+
+      if (!muteAudio && vidPlayer.captureStream) {
+        try {
+          const vidStream = vidPlayer.captureStream();
+          vidStream.getAudioTracks().forEach(track => stream.addTrack(track));
+        } catch (e) {}
+      }
+
+      let mimeType = 'video/webm;codecs=vp9';
+      if (fmt === 'mp4' && MediaRecorder.isTypeSupported('video/mp4')) {
+        mimeType = 'video/mp4';
+      } else if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'video/webm';
+      }
+
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4000000 });
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const outBlob = new Blob(chunks, { type: mimeType });
+        downloadBlob(outBlob, `${vidState.fileName}_superconvert.${ext}`);
+        progressBox.classList.add('hidden');
+        exportBtn.disabled = false;
+        vidPlayer.pause();
+        showToast(`video saved as .${ext}`, 'success');
+      };
+
+      vidPlayer.currentTime = vidState.trimStart;
+      vidPlayer.playbackRate = vidState.speed;
+      vidPlayer.muted = muteAudio;
+
+      await new Promise(res => { vidPlayer.onseeked = res; });
+      recorder.start();
+      vidPlayer.play();
+
+      const totalTrim = Math.max(0.1, vidState.trimEnd - vidState.trimStart);
+      function drawLoop() {
+        if (vidPlayer.paused || vidPlayer.currentTime >= vidState.trimEnd) {
+          if (recorder.state === 'recording') recorder.stop();
+          return;
+        }
+        rCtx.filter = filterStr;
+        rCtx.drawImage(vidPlayer, sx, sy, sw, sh, 0, 0, outW, outH);
+        const pct = Math.min(100, Math.round(((vidPlayer.currentTime - vidState.trimStart) / totalTrim) * 100));
+        progressBar.style.width = pct + '%';
+        progressPct.textContent = pct + '%';
+        requestAnimationFrame(drawLoop);
+      }
+      requestAnimationFrame(drawLoop);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. AUDIO EDITOR & CONVERTER ENGINE + YOUTUBE / URL LOADER
+    // -----------------------------------------------------------------------
+    const audState = {
+      ctx: null,
+      buffer: null,
+      fileName: 'audio',
+      duration: 0,
+      trimStart: 0,
+      trimEnd: 0,
+      sourceNode: null,
+      isPlaying: false,
+      playStartTime: 0,
+      playOffset: 0,
+      animId: null
+    };
+
     const audDropzone = document.getElementById('aud-dropzone');
     const audInput = document.getElementById('aud-input');
 
@@ -1278,17 +2435,778 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       if (e.dataTransfer.files[0]) handleAudioFile(e.dataTransfer.files[0]);
     });
     audInput.addEventListener('change', e => {
-// ... existing code ... -->
+      if (e.target.files[0]) handleAudioFile(e.target.files[0]);
+    });
+
+    function getAudioCtx() {
+      if (!audState.ctx) {
+        audState.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audState.ctx.state === 'suspended') audState.ctx.resume();
+      return audState.ctx;
+    }
+
+    async function loadAudioFromUrl() {
+      const urlVal = document.getElementById('aud-url-input').value.trim();
+      if (!urlVal) {
+        showToast('paste a youtube link or direct audio url first', 'error');
+        return;
+      }
+      const ytId = extractYouTubeId(urlVal);
+      if (ytId) {
+        const helper = document.getElementById('aud-yt-helper');
+        helper.classList.remove('hidden');
+        document.getElementById('aud-yt-cmd').value = `yt-dlp -x --audio-format mp3 "https://www.youtube.com/watch?v=${ytId}"`;
+        document.getElementById('aud-yt-title').textContent = `YouTube ID: ${ytId}`;
+        showToast('loaded youtube audio rip command', 'success');
+        try {
+          const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${ytId}`);
+          const data = await res.json();
+          if (data && data.title) {
+            document.getElementById('aud-yt-title').textContent = data.title;
+          }
+        } catch (e) {}
+        return;
+      }
+
+      try {
+        showToast('fetching audio from url', 'info');
+        const res = await fetch(urlVal);
+        if (!res.ok) throw new Error('fetch failed');
+        const arrayBuf = await res.arrayBuffer();
+        const ctx = getAudioCtx();
+        const decoded = await ctx.decodeAudioData(arrayBuf);
+        audState.fileName = 'url_audio';
+        document.getElementById('aud-orig-size').textContent = formatBytes(arrayBuf.byteLength);
+        loadDecodedAudioBuffer(decoded, 'url_audio');
+        showToast('audio loaded from url', 'success');
+      } catch (err) {
+        showToast('could not fetch url (cors blocked or invalid audio)', 'error');
+      }
+    }
+
+    async function handleAudioFile(file) {
+      stopAudioPreview();
+      audState.fileName = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('aud-orig-size').textContent = formatBytes(file.size);
+      showToast('decoding audio track');
+
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const ctx = getAudioCtx();
+        const decoded = await ctx.decodeAudioData(arrayBuf);
+        loadDecodedAudioBuffer(decoded, file.name);
+        showToast(`loaded ${file.name}`, 'success');
+      } catch (err) {
+        showToast('could not decode audio from that file', 'error');
+      }
+    }
+
+    function loadDecodedAudioBuffer(buffer, displayName) {
+      audState.buffer = buffer;
+      audState.duration = buffer.duration;
+      audState.trimStart = 0;
+      audState.trimEnd = buffer.duration;
+
+      document.getElementById('aud-file-title').textContent = displayName;
+      document.getElementById('aud-sample-rate').textContent = `${(buffer.sampleRate / 1000).toFixed(1)} kHz`;
+      document.getElementById('aud-channels').textContent = buffer.numberOfChannels === 1 ? 'Mono (1)' : `Stereo (${buffer.numberOfChannels})`;
+
+      const startSlider = document.getElementById('aud-trim-start');
+      const endSlider = document.getElementById('aud-trim-end');
+      startSlider.max = buffer.duration;
+      startSlider.value = 0;
+      endSlider.max = buffer.duration;
+      endSlider.value = buffer.duration;
+
+      audDropzone.classList.add('hidden');
+      document.getElementById('aud-workspace').classList.remove('hidden');
+
+      updateAudioTrimLabels();
+      drawAudioWaveform();
+    }
+
+    function generateSampleAudio() {
+      const ctx = getAudioCtx();
+      const sampleRate = 44100;
+      const duration = 3.5;
+      const length = sampleRate * duration;
+      const buffer = ctx.createBuffer(2, length, sampleRate);
+      const freqs = [261.63, 329.63, 392.00, 493.88];
+
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buffer.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const t = i / sampleRate;
+          const env = Math.min(1, t * 8) * Math.exp(-t * 0.7);
+          let sample = 0;
+          freqs.forEach((f, idx) => {
+            const detune = ch === 0 ? -0.4 : 0.4;
+            sample += Math.sin(2 * Math.PI * (f + detune) * t) * (0.22 - idx * 0.02);
+          });
+          data[i] = sample * env;
+        }
+      }
+      audState.fileName = 'superconvert_synth';
+      document.getElementById('aud-orig-size').textContent = '617 KB (Synth)';
+      loadDecodedAudioBuffer(buffer, 'superconvert_synth.wav');
+      showToast('generated synth chord', 'success');
+    }
+
+    function handleAudioTrimChange(which) {
+      const startEl = document.getElementById('aud-trim-start');
+      const endEl = document.getElementById('aud-trim-end');
+      let s = parseFloat(startEl.value);
+      let e = parseFloat(endEl.value);
+      if (which === 'start' && s >= e - 0.05) {
+        s = Math.max(0, e - 0.05);
+        startEl.value = s;
+      } else if (which === 'end' && e <= s + 0.05) {
+        e = Math.min(audState.duration, s + 0.05);
+        endEl.value = e;
+      }
+      audState.trimStart = s;
+      audState.trimEnd = e;
+      updateAudioTrimLabels();
+      drawAudioWaveform();
+    }
+
+    function updateAudioTrimLabels() {
+      document.getElementById('aud-start-label').textContent = audState.trimStart.toFixed(2) + 's';
+      document.getElementById('aud-end-label').textContent = audState.trimEnd.toFixed(2) + 's';
+      const rate = parseFloat(document.getElementById('aud-rate').value) || 1;
+      const selDur = Math.max(0.05, (audState.trimEnd - audState.trimStart) / rate);
+      document.getElementById('aud-sel-duration').textContent = selDur.toFixed(2) + 's';
+      document.getElementById('aud-time-display').textContent = `${formatTime(audState.trimStart)} / ${formatTime(audState.duration)}`;
+    }
+
+    function normalizeAudio() {
+      if (!audState.buffer) return;
+      let peak = 0;
+      for (let ch = 0; ch < audState.buffer.numberOfChannels; ch++) {
+        const data = audState.buffer.getChannelData(ch);
+        for (let i = 0; i < data.length; i += 8) {
+          const abs = Math.abs(data[i]);
+          if (abs > peak) peak = abs;
+        }
+      }
+      if (peak > 0.001) {
+        const targetGain = Math.min(300, Math.round((0.98 / peak) * 100));
+        document.getElementById('aud-gain').value = targetGain;
+        document.getElementById('aud-gain-val').textContent = targetGain + '%';
+        drawAudioWaveform();
+        showToast(`normalized volume to ${targetGain}%`, 'success');
+      }
+    }
+
+    function resetAudioEffects() {
+      document.getElementById('aud-gain').value = 100;
+      document.getElementById('aud-gain-val').textContent = '100%';
+      document.getElementById('aud-rate').value = 1.0;
+      document.getElementById('aud-rate-val').textContent = '1.00x';
+      document.getElementById('aud-fadein').value = 0;
+      document.getElementById('aud-fadein-val').textContent = '0.0s';
+      document.getElementById('aud-fadeout').value = 0;
+      document.getElementById('aud-fadeout-val').textContent = '0.0s';
+      updateAudioTrimLabels();
+      drawAudioWaveform();
+    }
+
+    function drawAudioWaveform(playheadSec = null) {
+      const canvas = document.getElementById('aud-waveform-canvas');
+      if (!audState.buffer || !canvas) return;
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.fillStyle = '#090A0D';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#18241B';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (let gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+      const startX = (audState.trimStart / audState.duration) * w;
+      const endX = (audState.trimEnd / audState.duration) * w;
+
+      ctx.fillStyle = 'rgba(57, 255, 20, 0.12)';
+      ctx.fillRect(startX, 0, Math.max(1, endX - startX), h);
+
+      const data = audState.buffer.getChannelData(0);
+      const step = Math.max(1, Math.floor(data.length / w));
+      const gain = (parseInt(document.getElementById('aud-gain').value) || 100) / 100;
+      const midY = h / 2;
+
+      for (let x = 0; x < w; x++) {
+        let min = 1.0, max = -1.0;
+        const baseIdx = x * step;
+        for (let j = 0; j < step && baseIdx + j < data.length; j += 4) {
+          const val = data[baseIdx + j] * gain;
+          if (val < min) min = val;
+          if (val > max) max = val;
+        }
+        const inRange = x >= startX && x <= endX;
+        ctx.fillStyle = inRange ? '#39FF14' : '#324A38';
+        const topY = Math.max(2, midY - Math.min(1, max) * (midY - 6));
+        const botY = Math.min(h - 2, midY - Math.max(-1, min) * (midY - 6));
+        ctx.fillRect(x, topY, 1.5, Math.max(2, botY - topY));
+      }
+
+      ctx.fillStyle = '#FFB86C';
+      ctx.fillRect(startX - 1, 0, 3, h);
+      ctx.fillRect(endX - 1, 0, 3, h);
+
+      if (playheadSec !== null) {
+        const px = (playheadSec / audState.duration) * w;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(px, 0, 2, h);
+      }
+    }
+
+    document.getElementById('aud-waveform-canvas').addEventListener('click', e => {
+      if (!audState.buffer) return;
+      const rect = e.target.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const clickedSec = ratio * audState.duration;
+      if (Math.abs(clickedSec - audState.trimStart) < Math.abs(clickedSec - audState.trimEnd)) {
+        document.getElementById('aud-trim-start').value = clickedSec;
+        handleAudioTrimChange('start');
+      } else {
+        document.getElementById('aud-trim-end').value = clickedSec;
+        handleAudioTrimChange('end');
+      }
+    });
+
+    function toggleAudioPreview() {
+      if (!audState.buffer) return;
+      if (audState.isPlaying) {
+        stopAudioPreview();
+        return;
+      }
+      const ctx = getAudioCtx();
+      const src = ctx.createBufferSource();
+      src.buffer = audState.buffer;
+      const rate = parseFloat(document.getElementById('aud-rate').value) || 1;
+      src.playbackRate.value = rate;
+
+      const gainNode = ctx.createGain();
+      const gainVal = (parseInt(document.getElementById('aud-gain').value) || 100) / 100;
+      const fadeIn = parseFloat(document.getElementById('aud-fadein').value) || 0;
+      const fadeOut = parseFloat(document.getElementById('aud-fadeout').value) || 0;
+      const playDur = (audState.trimEnd - audState.trimStart) / rate;
+      const now = ctx.currentTime;
+
+      if (fadeIn > 0) {
+        gainNode.gain.setValueAtTime(0.001, now);
+        gainNode.gain.linearRampToValueAtTime(gainVal, now + Math.min(fadeIn, playDur * 0.5));
+      } else {
+        gainNode.gain.setValueAtTime(gainVal, now);
+      }
+      if (fadeOut > 0 && playDur > fadeOut) {
+        gainNode.gain.setValueAtTime(gainVal, now + playDur - fadeOut);
+        gainNode.gain.linearRampToValueAtTime(0.001, now + playDur);
+      }
+
+      src.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      src.start(0, audState.trimStart, audState.trimEnd - audState.trimStart);
+
+      audState.sourceNode = src;
+      audState.isPlaying = true;
+      audState.playStartTime = now;
+      audState.playOffset = audState.trimStart;
+
+      document.getElementById('aud-play-btn').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5 text-[#FFB86C]"></i> <span>pause</span>`;
+      lucide.createIcons();
+
+      src.onended = () => { if (audState.isPlaying) stopAudioPreview(); };
+
+      function tickPlayhead() {
+        if (!audState.isPlaying) return;
+        const elapsed = (ctx.currentTime - audState.playStartTime) * rate;
+        const pos = Math.min(audState.trimEnd, audState.playOffset + elapsed);
+        document.getElementById('aud-time-display').textContent = `${formatTime(pos)} / ${formatTime(audState.duration)}`;
+        drawAudioWaveform(pos);
+        audState.animId = requestAnimationFrame(tickPlayhead);
+      }
+      audState.animId = requestAnimationFrame(tickPlayhead);
+    }
+
+    function stopAudioPreview() {
+      if (audState.sourceNode) {
+        try { audState.sourceNode.stop(); } catch (e) {}
+        audState.sourceNode = null;
+      }
+      audState.isPlaying = false;
+      cancelAnimationFrame(audState.animId);
+      document.getElementById('aud-play-btn').innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play clip</span>`;
+      lucide.createIcons();
+      drawAudioWaveform();
+    }
+
+    function toggleAudioBitrateUI() {
+      const fmt = document.getElementById('aud-format').value;
+      document.getElementById('aud-bitrate-group').classList.toggle('hidden', fmt !== 'mp3');
+    }
+
+    async function renderProcessedAudioBuffer() {
+      const srcBuf = audState.buffer;
+      const rate = parseFloat(document.getElementById('aud-rate').value) || 1;
+      const gainVal = (parseInt(document.getElementById('aud-gain').value) || 100) / 100;
+      const fadeIn = parseFloat(document.getElementById('aud-fadein').value) || 0;
+      const fadeOut = parseFloat(document.getElementById('aud-fadeout').value) || 0;
+
+      const sliceDur = Math.max(0.05, audState.trimEnd - audState.trimStart);
+      const outDur = sliceDur / rate;
+      const sampleRate = srcBuf.sampleRate;
+      const outLength = Math.max(1, Math.ceil(outDur * sampleRate));
+
+      const offline = new OfflineAudioContext(srcBuf.numberOfChannels, outLength, sampleRate);
+      const src = offline.createBufferSource();
+      src.buffer = srcBuf;
+      src.playbackRate.value = rate;
+
+      const gainNode = offline.createGain();
+      if (fadeIn > 0) {
+        gainNode.gain.setValueAtTime(0.0001, 0);
+        gainNode.gain.linearRampToValueAtTime(gainVal, Math.min(fadeIn, outDur * 0.5));
+      } else {
+        gainNode.gain.setValueAtTime(gainVal, 0);
+      }
+      if (fadeOut > 0 && outDur > fadeOut) {
+        gainNode.gain.setValueAtTime(gainVal, outDur - fadeOut);
+        gainNode.gain.linearRampToValueAtTime(0.0001, outDur);
+      }
+
+      src.connect(gainNode);
+      gainNode.connect(offline.destination);
+      src.start(0, audState.trimStart, sliceDur);
+      return await offline.startRendering();
+    }
+
+    function encodeWavBlob(audioBuffer) {
+      const numChannels = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const length = audioBuffer.length * numChannels * 2;
+      const buffer = new ArrayBuffer(44 + length);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, length, true);
+
+      let offset = 44;
+      for (let i = 0; i < audioBuffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const sample = Math.max(-1, Math.min(1, audioBuffer.getChannelData(ch)[i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function encodeMp3Blob(audioBuffer, kbps) {
+      const channels = Math.min(2, audioBuffer.numberOfChannels);
+      const mp3encoder = new lamejs.Mp3Encoder(channels, audioBuffer.sampleRate, kbps);
+      const mp3Data = [];
+
+      const floatTo16 = floatArr => {
+        const res = new Int16Array(floatArr.length);
+        for (let i = 0; i < floatArr.length; i++) {
+          const s = Math.max(-1, Math.min(1, floatArr[i]));
+          res[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+        return res;
+      };
+
+      const left = floatTo16(audioBuffer.getChannelData(0));
+      const right = channels > 1 ? floatTo16(audioBuffer.getChannelData(1)) : left;
+      const blockSize = 1152;
+
+      for (let i = 0; i < left.length; i += blockSize) {
+        const lChunk = left.subarray(i, i + blockSize);
+        const rChunk = right.subarray(i, i + blockSize);
+        const buf = channels === 1 ? mp3encoder.encodeBuffer(lChunk) : mp3encoder.encodeBuffer(lChunk, rChunk);
+        if (buf.length > 0) mp3Data.push(buf);
+      }
+      const flush = mp3encoder.flush();
+      if (flush.length > 0) mp3Data.push(flush);
+      return new Blob(mp3Data, { type: 'audio/mp3' });
+    }
+
+    async function exportAudio() {
+      if (!audState.buffer) {
+        showToast('load an audio file first', 'error');
+        return;
+      }
+      stopAudioPreview();
+      const fmt = document.getElementById('aud-format').value;
+      const btn = document.getElementById('aud-export-btn');
+      btn.disabled = true;
+      showToast(`encoding ${fmt.toUpperCase()}`);
+
+      try {
+        const rendered = await renderProcessedAudioBuffer();
+        if (fmt === 'wav') {
+          const blob = encodeWavBlob(rendered);
+          downloadBlob(blob, `${audState.fileName}_superconvert.wav`);
+          showToast('saved wav file', 'success');
+        } else if (fmt === 'mp3') {
+          const kbps = parseInt(document.getElementById('aud-bitrate').value) || 192;
+          const blob = encodeMp3Blob(rendered, kbps);
+          downloadBlob(blob, `${audState.fileName}_superconvert.mp3`);
+          showToast(`saved ${kbps}kbps mp3`, 'success');
+        } else if (fmt === 'ogg') {
+          const ctx = getAudioCtx();
+          const dest = ctx.createMediaStreamDestination();
+          const src = ctx.createBufferSource();
+          src.buffer = rendered;
+          src.connect(dest);
+          const mime = MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' : 'audio/webm;codecs=opus';
+          const rec = new MediaRecorder(dest.stream, { mimeType: mime });
+          const chunks = [];
+          rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+          rec.onstop = () => {
+            const blob = new Blob(chunks, { type: 'audio/ogg' });
+            downloadBlob(blob, `${audState.fileName}_superconvert.ogg`);
+            btn.disabled = false;
+            showToast('saved ogg file', 'success');
+          };
+          rec.start();
+          src.start();
+          src.onended = () => setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 100);
+          return;
+        }
+      } catch (err) {
+        showToast('audio export error: ' + err.message, 'error');
+      }
+      btn.disabled = false;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. TEXT & DOCUMENT CONVERTER ENGINE
+    // -----------------------------------------------------------------------
+    let htmlPreviewActive = false;
+
+    function updateTextStats(str, targetId) {
+      const chars = str.length;
+      const words = str.trim() ? str.trim().split(/\s+/).length : 0;
+      const lines = str ? str.split(/\r?\n/).length : 0;
+      document.getElementById(targetId).textContent = `${chars} chars • ${words} words • ${lines} lines`;
+    }
+
+    function swapTextFormats() {
+      const inEl = document.getElementById('txt-in-fmt');
+      const outEl = document.getElementById('txt-out-fmt');
+      const prevIn = inEl.value;
+      const prevOut = outEl.value === 'json-min' ? 'json' : outEl.value;
+      if ([...inEl.options].some(o => o.value === prevOut)) {
+        inEl.value = prevOut;
+      }
+      if ([...outEl.options].some(o => o.value === prevIn)) {
+        outEl.value = prevIn;
+      }
+      convertTextContent();
+    }
+
+    function handleTextFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      const map = { md: 'markdown', markdown: 'markdown', html: 'html', htm: 'html', json: 'json', csv: 'csv', yaml: 'yaml', yml: 'yaml', xml: 'xml', txt: 'plain' };
+      if (map[ext]) document.getElementById('txt-in-fmt').value = map[ext];
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('txt-input-area').value = e.target.result;
+        convertTextContent();
+        showToast(`loaded ${file.name}`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function loadTextSample() {
+      const inFmt = document.getElementById('txt-in-fmt').value;
+      const samples = {
+        markdown: `# SuperConvert Demo\n\nConvert **Markdown**, **JSON**, **CSV**, **YAML**, **XML**, and **HTML** right in the browser\n\n- zero server uploads\n- works offline once loaded`,
+        html: `<h1>SuperConvert Demo</h1>\n<p>Convert <strong>HTML</strong> back into clean Markdown, JSON, or PDF</p>\n<ul>\n  <li>browser only</li>\n  <li>github pages ready</li>\n</ul>`,
+        json: JSON.stringify([
+          { id: 1, tool: 'Image Studio', formats: 'PNG, JPG, WEBP, BMP, ICO', local: true },
+          { id: 2, tool: 'Video Studio', formats: 'WEBM, MP4, GIF', local: true },
+          { id: 3, tool: 'Audio Studio', formats: 'WAV, MP3, OGG', local: true }
+        ], null, 2),
+        csv: `id,tool,formats,local\n1,Image Studio,"PNG, JPG, WEBP, BMP, ICO",true\n2,Video Studio,"WEBM, MP4, GIF",true\n3,Audio Studio,"WAV, MP3, OGG",true`,
+        yaml: `app: SuperConvert\nhosting: GitHub Pages\nfeatures:\n  - Image Crop & Convert\n  - Video Crop & Trim\n  - Audio Waveform Editor`,
+        xml: `<?xml version="1.0" encoding="UTF-8"?>\n<suite name="SuperConvert">\n  <module id="1">Image</module>\n  <module id="2">Video</module>\n  <module id="3">Audio</module>\n</suite>`,
+        plain: `SuperConvert\nEvery single byte stays inside your own browser`,
+        base64: `U3VwZXJDb252ZXJ0IC0gYnJvd3NlciBvbmx5IGZpbGUgY29udmVydGVy`
+      };
+      document.getElementById('txt-input-area').value = samples[inFmt] || samples.markdown;
+      convertTextContent();
+    }
+
+    function parseCsvToObjects(csvText) {
+      const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length === 0) return [];
+      const parseLine = line => {
+        const result = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = !inQuotes; }
+          else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ''; }
+          else { cur += ch; }
+        }
+        result.push(cur.trim());
+        return result;
+      };
+      const headers = parseLine(lines[0]);
+      if (lines.length === 1) return headers;
+      return lines.slice(1).map(row => {
+        const vals = parseLine(row);
+        const obj = {};
+        headers.forEach((h, idx) => {
+          const v = vals[idx] ?? '';
+          obj[h || `col_${idx + 1}`] = v === 'true' ? true : v === 'false' ? false : (!isNaN(v) && v !== '' ? Number(v) : v);
+        });
+        return obj;
+      });
+    }
+
+    function objectsToCsv(data) {
+      const arr = Array.isArray(data) ? data : [data];
+      if (arr.length === 0) return '';
+      if (typeof arr[0] !== 'object' || arr[0] === null) {
+        return arr.map(v => `"${String(v).replace(/"/g, '""')}"`).join('\n');
+      }
+      const headers = [...new Set(arr.flatMap(obj => Object.keys(obj || {})))];
+      const escapeCell = val => {
+        const s = val === null || val === undefined ? '' : (typeof val === 'object' ? JSON.stringify(val) : String(val));
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const rows = arr.map(obj => headers.map(h => escapeCell(obj ? obj[h] : '')).join(','));
+      return [headers.join(','), ...rows].join('\n');
+    }
+
+    function xmlNodeToObj(node) {
+      if (node.nodeType === 3) return node.nodeValue.trim();
+      const obj = {};
+      if (node.attributes && node.attributes.length > 0) {
+        obj['@attributes'] = {};
+        for (const attr of node.attributes) obj['@attributes'][attr.name] = attr.value;
+      }
+      const children = [...node.childNodes].filter(n => n.nodeType !== 3 || n.nodeValue.trim() !== '');
+      if (children.length === 1 && children[0].nodeType === 3) {
+        const text = children[0].nodeValue.trim();
+        return Object.keys(obj).length ? { ...obj, '#text': text } : text;
+      }
+      for (const child of children) {
+        const val = xmlNodeToObj(child);
+        if (obj[child.nodeName] !== undefined) {
+          if (!Array.isArray(obj[child.nodeName])) obj[child.nodeName] = [obj[child.nodeName]];
+          obj[child.nodeName].push(val);
+        } else {
+          obj[child.nodeName] = val;
+        }
+      }
+      return obj;
+    }
+
+    function objToXml(obj, rootName = 'root', indent = '') {
+      if (obj === null || obj === undefined) return `${indent}<${rootName} />`;
+      if (typeof obj !== 'object') {
+        const escaped = String(obj).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `${indent}<${rootName}>${escaped}</${rootName}>`;
+      }
+      if (Array.isArray(obj)) {
+        return obj.map(item => objToXml(item, 'item', indent)).join('\n');
+      }
+      const entries = Object.entries(obj).filter(([k]) => k !== '@attributes');
+      if (entries.length === 0) return `${indent}<${rootName} />`;
+      const inner = entries.map(([k, v]) => objToXml(v, k.replace(/[^a-zA-Z0-9_-]/g, '_'), indent + '  ')).join('\n');
+      return `${indent}<${rootName}>\n${inner}\n${indent}</${rootName}>`;
+    }
+
+    function convertTextContent() {
+      const raw = document.getElementById('txt-input-area').value;
+      const inFmt = document.getElementById('txt-in-fmt').value;
+      const outFmt = document.getElementById('txt-out-fmt').value;
+      const outArea = document.getElementById('txt-output-area');
+      const statusBadge = document.getElementById('txt-status-badge');
+      const previewBtn = document.getElementById('txt-preview-toggle');
+
+      updateTextStats(raw, 'txt-in-stats');
+      previewBtn.classList.toggle('hidden', outFmt !== 'html');
+      if (outFmt !== 'html' && htmlPreviewActive) toggleHtmlLivePreview();
+
+      try {
+        let intermediateObj = null;
+        let intermediateText = raw;
+
+        if (inFmt === 'json') {
+          intermediateObj = raw.trim() ? JSON.parse(raw) : {};
+          intermediateText = JSON.stringify(intermediateObj, null, 2);
+        } else if (inFmt === 'yaml') {
+          intermediateObj = typeof jsyaml !== 'undefined' ? jsyaml.load(raw) : raw;
+          intermediateText = typeof intermediateObj === 'object' ? JSON.stringify(intermediateObj, null, 2) : String(intermediateObj ?? '');
+        } else if (inFmt === 'csv') {
+          intermediateObj = parseCsvToObjects(raw);
+          intermediateText = JSON.stringify(intermediateObj, null, 2);
+        } else if (inFmt === 'xml') {
+          const doc = new DOMParser().parseFromString(raw, 'application/xml');
+          const errNode = doc.querySelector('parsererror');
+          if (errNode) throw new Error('Invalid XML syntax');
+          intermediateObj = { [doc.documentElement.nodeName]: xmlNodeToObj(doc.documentElement) };
+          intermediateText = JSON.stringify(intermediateObj, null, 2);
+        } else if (inFmt === 'base64') {
+          intermediateText = decodeURIComponent(escape(atob(raw.trim())));
+          try { intermediateObj = JSON.parse(intermediateText); } catch (e) { intermediateObj = { text: intermediateText }; }
+        } else if (inFmt === 'markdown') {
+          intermediateText = typeof marked !== 'undefined' ? marked.parse(raw) : raw;
+          intermediateObj = { markdown: raw, html: intermediateText };
+        } else if (inFmt === 'html') {
+          intermediateObj = { html: raw };
+        } else {
+          intermediateObj = { text: raw };
+        }
+
+        let result = '';
+        if (outFmt === 'html') {
+          result = inFmt === 'markdown' ? intermediateText : (inFmt === 'html' ? raw : `<pre>${intermediateText.replace(/</g, '&lt;')}</pre>`);
+        } else if (outFmt === 'markdown') {
+          if (inFmt === 'html' && typeof TurndownService !== 'undefined') {
+            result = new TurndownService().turndown(raw);
+          } else if (inFmt === 'markdown') {
+            result = raw;
+          } else {
+            result = intermediateText;
+          }
+        } else if (outFmt === 'json') {
+          result = JSON.stringify(intermediateObj ?? { content: intermediateText }, null, 2);
+        } else if (outFmt === 'json-min') {
+          result = JSON.stringify(intermediateObj ?? { content: intermediateText });
+        } else if (outFmt === 'yaml') {
+          result = typeof jsyaml !== 'undefined' ? jsyaml.dump(intermediateObj ?? { content: intermediateText }) : intermediateText;
+        } else if (outFmt === 'csv') {
+          result = objectsToCsv(intermediateObj ?? [{ content: intermediateText }]);
+        } else if (outFmt === 'xml') {
+          result = `<?xml version="1.0" encoding="UTF-8"?>\n` + objToXml(intermediateObj ?? { content: intermediateText }, 'document');
+        } else if (outFmt === 'base64') {
+          const srcForB64 = inFmt === 'base64' ? intermediateText : raw;
+          result = btoa(unescape(encodeURIComponent(srcForB64)));
+        } else if (outFmt === 'plain') {
+          if (inFmt === 'html') {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = raw;
+            result = tmp.textContent || tmp.innerText || '';
+          } else {
+            result = intermediateText;
+          }
+        } else if (outFmt === 'pdf') {
+          result = `[PDF READY] Click "save file" to generate a multi-page PDF document (${raw.length} characters).`;
+        }
+
         outArea.value = result;
         updateTextStats(result, 'txt-out-stats');
-        statusBadge.textContent = 'READY // VALID';
+        statusBadge.textContent = 'OK // READY';
         statusBadge.className = 'font-bold text-[#39FF14]';
+
+        if (htmlPreviewActive && outFmt === 'html') {
+          document.getElementById('txt-html-preview').srcdoc = `<style>body{font-family:Verdana,sans-serif;padding:12px;color:#E6E9F0;background:#15171E;font-size:12px;}</style>` + result;
+        }
       } catch (err) {
-        outArea.value = `Conversion Error: ${err.message}`;
-        statusBadge.textContent = 'ERR // INVALID INPUT';
+        statusBadge.textContent = 'ERR: ' + err.message;
         statusBadge.className = 'font-bold text-[#F7768E]';
       }
     }
 
-    function escapeHtml(str) {
-// ... existing code ... -->
+    function toggleHtmlLivePreview() {
+      htmlPreviewActive = !htmlPreviewActive;
+      const outArea = document.getElementById('txt-output-area');
+      const iframe = document.getElementById('txt-html-preview');
+      outArea.classList.toggle('hidden', htmlPreviewActive);
+      iframe.classList.toggle('hidden', !htmlPreviewActive);
+      if (htmlPreviewActive) {
+        iframe.srcdoc = `<style>body{font-family:Verdana,sans-serif;padding:12px;color:#E6E9F0;background:#15171E;font-size:12px;}</style>` + outArea.value;
+      }
+    }
+
+    function copyConvertedText() {
+      const outArea = document.getElementById('txt-output-area');
+      outArea.select();
+      outArea.setSelectionRange(0, 999999);
+      try {
+        document.execCommand('copy');
+        showToast('copied output to clipboard', 'success');
+      } catch (e) {
+        showToast('select the box and press Ctrl+C', 'error');
+      }
+    }
+
+    function downloadConvertedText() {
+      const outFmt = document.getElementById('txt-out-fmt').value;
+      const raw = document.getElementById('txt-input-area').value;
+      const output = document.getElementById('txt-output-area').value;
+
+      if (outFmt === 'pdf') {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('pdf library still loading', 'error');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        const lines = doc.splitTextToSize(raw || ' ', 510);
+        let y = 50;
+        lines.forEach(line => {
+          if (y > 740) { doc.addPage(); y = 50; }
+          doc.text(line, 50, y);
+          y += 16;
+        });
+        doc.save('superconvert_document.pdf');
+        showToast('saved superconvert_document.pdf', 'success');
+        return;
+      }
+
+      const extMap = {
+        html: 'html', markdown: 'md', json: 'json', 'json-min': 'min.json',
+        csv: 'csv', yaml: 'yaml', xml: 'xml', plain: 'txt', base64: 'b64.txt'
+      };
+      const ext = extMap[outFmt] || 'txt';
+      downloadBlob(new Blob([output], { type: 'text/plain;charset=utf-8' }), `superconvert_output.${ext}`);
+      showToast(`saved superconvert_output.${ext}`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // INITIALIZATION
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      captureDefaultEditableTexts();
+      applySavedOverrides();
+      initVisitorCounter();
+      if (window.lucide) lucide.createIcons();
+      convertTextContent();
+    });
+  </script>
+</body>
+</html>
