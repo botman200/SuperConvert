@@ -3,36 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SuperConvert — browser only file converter</title>
+  <title>SuperConvert // browser only media &amp; doc converter</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
+  <!-- External Client-Side Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- LameJS for MP3 Encoding -->
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
-  <!-- jsPDF for Text/Markdown to PDF Export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- Marked & Turndown for Markdown <-> HTML -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://unpkg.com/turndown/dist/turndown.js"></script>
-  <!-- js-yaml for YAML <-> JSON -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
-  <!-- gif.js for GIF89a support -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
   <style>
     :root {
-      --bg-outer: #121318;
-      --bg-panel: #23262F;
-      --bg-panel-alt: #2B2F3B;
-      --bg-well: #15171E;
-      --bevel-light: #4A5063;
+      --bg-outer: #111318;
+      --bg-panel: #22252e;
+      --bg-panel-alt: #2b2f3b;
+      --bg-well: #15171e;
+      --bevel-light: #4a5063;
       --bevel-mid: #323746;
-      --bevel-dark: #0B0C10;
-      --text-main: #E6E9F0;
-      --text-muted: #A0A8BD;
-      --accent-blue: #7AA2F7;
-      --accent-green: #39FF14;
-      --accent-amber: #FFB86C;
+      --bevel-dark: #090a0d;
+      --text-main: #e6e9f0;
+      --text-muted: #9aa2b8;
+      --accent-blue: #7aa2f7;
+      --accent-green: #39ff14;
+      --accent-amber: #ffb86c;
     }
 
     * {
@@ -47,11 +41,11 @@
       min-height: 100vh;
       background-color: var(--bg-outer);
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
       background-size: 16px 16px;
       color: var(--text-main);
-      font-family: Verdana, Tahoma, "MS Sans Serif", sans-serif;
+      font-family: Verdana, Arial, Tahoma, sans-serif;
       font-size: 12px;
       overflow-x: hidden;
     }
@@ -60,19 +54,20 @@
       font-family: "Courier New", Courier, monospace !important;
     }
 
-    /* Fullscreen Web Header Banner */
+    /* Fullscreen Web 1.0 Header */
     .web-header {
-      background: linear-gradient(180deg, #1F2942 0%, #141824 100%);
+      background: linear-gradient(180deg, #1d263b 0%, #131620 100%);
       border-bottom: 3px outset var(--bevel-light);
     }
 
+    /* Scrolling Marquee Ticker */
     .web-marquee {
-      background-color: #0D0F14;
-      border-bottom: 2px inset var(--bevel-light);
+      background-color: #0b0d12;
+      border-bottom: 3px inset var(--bevel-light);
       color: var(--accent-green);
       font-family: "Courier New", Courier, monospace;
       font-size: 12px;
-      padding: 4px 0;
+      padding: 5px 0;
       overflow: hidden;
       white-space: nowrap;
     }
@@ -80,7 +75,7 @@
     .web-marquee-inner {
       display: inline-block;
       padding-left: 100%;
-      animation: marquee-scroll 26s linear infinite;
+      animation: marquee-scroll 28s linear infinite;
     }
 
     .web-marquee:hover .web-marquee-inner {
@@ -92,29 +87,29 @@
       100% { transform: translate(-100%, 0); }
     }
 
-    /* Classic 3D Outset & Inset Beveled Wells */
-    .xp-raised {
+    /* Classic 3D Outset & Inset Bevels */
+    .bevel-outset {
       background-color: var(--bg-panel);
       border: 3px outset var(--bevel-light);
     }
 
-    .xp-sunken {
+    .bevel-inset {
       background-color: var(--bg-well);
       border: 3px inset var(--bevel-light);
       color: var(--text-main);
     }
 
-    .xp-sunken-dark {
-      background-color: #090A0D;
+    .bevel-inset-dark {
+      background-color: #08090c;
       border: 3px inset var(--bevel-light);
     }
 
-    /* Chunky 3D Beveled Push Buttons */
-    .xp-btn {
+    /* Chunky Beveled Buttons */
+    .retro-btn {
       background-color: var(--bg-panel-alt);
       border: 3px outset var(--bevel-light);
       color: var(--text-main);
-      font-family: Verdana, Tahoma, sans-serif;
+      font-family: Verdana, Arial, sans-serif;
       font-size: 11px;
       font-weight: bold;
       padding: 5px 10px;
@@ -125,46 +120,46 @@
       gap: 5px;
       user-select: none;
     }
-    .xp-btn:hover {
-      background-color: #363C4D;
-      color: #FFFFFF;
+    .retro-btn:hover:not(:disabled) {
+      background-color: #363c4d;
+      color: #ffffff;
     }
-    .xp-btn:active {
+    .retro-btn:active:not(:disabled) {
       border-style: inset;
-      background-color: #1B1E26;
+      background-color: #191c24;
       transform: translate(1px, 1px);
     }
-    .xp-btn:focus-visible {
-      outline: 1px dashed var(--accent-amber);
-      outline-offset: -4px;
+    .retro-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    .xp-btn-primary {
-      background-color: #1E3A5F;
-      border: 3px outset #6D9EEB;
-      color: #FFFFFF;
+    .retro-btn-primary {
+      background-color: #1e3a5f;
+      border: 3px outset #6d9eeb;
+      color: #ffffff;
       font-size: 12px;
       letter-spacing: 0.3px;
     }
-    .xp-btn-primary:hover {
-      background-color: #274C7D;
+    .retro-btn-primary:hover:not(:disabled) {
+      background-color: #274c7d;
     }
-    .xp-btn-primary:active {
+    .retro-btn-primary:active:not(:disabled) {
       border-style: inset;
-      background-color: #152944;
+      background-color: #142740;
       transform: translate(1px, 1px);
     }
 
-    .xp-btn-active {
-      background-color: #14161D !important;
+    .retro-btn-active {
+      background-color: #12141b !important;
       border: 3px inset var(--bevel-light) !important;
       color: var(--accent-green) !important;
       transform: translate(1px, 1px);
     }
 
-    /* Full-Width Web Navigation Tabs */
-    .xp-tab {
-      background-color: #1C1F27;
+    /* Website Navigation Tabs */
+    .retro-tab {
+      background-color: #191c24;
       border-top: 3px outset var(--bevel-light);
       border-left: 3px outset var(--bevel-light);
       border-right: 3px outset var(--bevel-light);
@@ -181,13 +176,13 @@
       align-items: center;
       gap: 6px;
     }
-    .xp-tab:hover:not(.active) {
-      background-color: #282C38;
-      color: #FFFFFF;
+    .retro-tab:hover:not(.active) {
+      background-color: #262a36;
+      color: #ffffff;
     }
-    .xp-tab.active {
+    .retro-tab.active {
       background-color: var(--bg-panel);
-      border-top: 3px outset #7AA2F7;
+      border-top: 3px outset #7aa2f7;
       border-bottom: 3px solid var(--bg-panel);
       color: var(--accent-amber);
       padding-top: 9px;
@@ -195,19 +190,19 @@
       z-index: 10;
     }
 
-    .xp-tab-pane {
+    .retro-tab-pane {
       background-color: var(--bg-panel);
       border: 3px outset var(--bevel-light);
     }
 
-    /* Visible Groove Fieldsets & Step Badges */
-    .xp-group {
+    /* Groove Fieldsets & Step Badges */
+    .retro-group {
       border: 2px groove var(--bevel-light);
       padding: 10px;
       margin: 0;
-      background-color: rgba(18, 20, 26, 0.35);
+      background-color: rgba(15, 17, 23, 0.4);
     }
-    .xp-group legend {
+    .retro-group legend {
       color: var(--accent-amber);
       background-color: var(--bg-panel);
       border: 2px outset var(--bevel-light);
@@ -218,9 +213,9 @@
 
     .step-badge {
       display: inline-block;
-      background-color: #2B3B59;
-      border: 2px outset #7AA2F7;
-      color: #FFFFFF;
+      background-color: #2b3b59;
+      border: 2px outset #7aa2f7;
+      color: #ffffff;
       font-family: "Courier New", monospace;
       font-weight: bold;
       font-size: 11px;
@@ -229,8 +224,8 @@
     }
 
     /* Recessed Dark Inputs & Selects */
-    .xp-input, .xp-select {
-      background-color: #111319;
+    .retro-input, .retro-select {
+      background-color: #0f1117;
       border: 2px inset var(--bevel-light);
       color: var(--accent-green);
       font-family: "Courier New", Courier, monospace;
@@ -238,12 +233,12 @@
       padding: 4px 6px;
       outline: none;
     }
-    .xp-select {
-      font-family: Verdana, Tahoma, sans-serif;
-      color: #FFFFFF;
+    .retro-select {
+      font-family: Verdana, Arial, sans-serif;
+      color: #ffffff;
     }
-    .xp-input:focus, .xp-select:focus {
-      background-color: #191D28;
+    .retro-input:focus, .retro-select:focus {
+      background-color: #171b24;
       border-color: var(--accent-blue);
     }
 
@@ -251,7 +246,7 @@
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      background: #111319;
+      background: #0f1117;
       height: 8px;
       border: 2px inset var(--bevel-light);
       outline: none;
@@ -271,50 +266,41 @@
 
     /* Dark Checkerboard for Transparent Images */
     .checkerboard {
-      background-color: #1A1D24;
+      background-color: #181b22;
       background-image:
-        linear-gradient(45deg, #262A34 25%, transparent 25%),
-        linear-gradient(-45deg, #262A34 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #262A34 75%),
-        linear-gradient(-45deg, transparent 75%, #262A34 75%);
+        linear-gradient(45deg, #242833 25%, transparent 25%),
+        linear-gradient(-45deg, #242833 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #242833 75%),
+        linear-gradient(-45deg, transparent 75%, #242833 75%);
       background-size: 16px 16px;
       background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
     }
 
-    /* Blocky Segmented Retro Progress Bar */
-    .xp-progress-track {
-      background: #0D0F14;
+    /* Blocky Segmented Progress Bar */
+    .retro-progress-track {
+      background: #0b0d12;
       border: 2px inset var(--bevel-light);
       height: 18px;
       padding: 2px;
       overflow: hidden;
     }
-    .xp-progress-fill {
+    .retro-progress-fill {
       height: 100%;
       background-image: repeating-linear-gradient(
         90deg,
-        #39FF14 0px,
-        #39FF14 10px,
-        #0D0F14 10px,
-        #0D0F14 13px
+        #39ff14 0px,
+        #39ff14 10px,
+        #0b0d12 10px,
+        #0b0d12 13px
       );
-      transition: width 0.15s linear;
-    }
-
-    .retro-link {
-      color: #7AA2F7;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-    .retro-link:hover {
-      color: #39FF14;
+      transition: width 0.12s linear;
     }
 
     .retro-hr {
       border: 0;
       height: 4px;
-      border-top: 2px solid #0B0C10;
-      border-bottom: 2px solid #4A5063;
+      border-top: 2px solid #090a0d;
+      border-bottom: 2px solid #4a5063;
       margin: 8px 0;
     }
 
@@ -325,6 +311,24 @@
     .retro-blink {
       animation: blink-led 1.4s infinite;
     }
+
+    /* Inline Admin Click-To-Edit Highlight */
+    body.admin-click-edit [data-editable] {
+      outline: 1px dashed #39ff14 !important;
+      outline-offset: 2px;
+      cursor: text !important;
+    }
+    body.admin-click-edit [data-editable]:hover {
+      background-color: rgba(57, 255, 20, 0.1) !important;
+    }
+
+    #secret-c-trigger {
+      cursor: pointer;
+      display: inline-block;
+    }
+    #secret-c-trigger:hover {
+      color: #39ff14;
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen w-full">
@@ -332,96 +336,91 @@
   <!-- Retro Notification Toast Container -->
   <div id="toast-container" class="fixed bottom-12 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- 1. Full-Width Website Header Banner -->
+  <!-- 1. Fullscreen Website Header -->
   <header class="web-header w-full px-3 sm:px-6 py-3">
     <div class="w-full flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 bg-[#111319] border-3 border-outset border-[#7AA2F7] flex items-center justify-center shrink-0">
-          <span class="font-mono-retro font-bold text-[18px] text-[#39FF14]">SC</span>
+        <div class="w-11 h-11 bg-[#0f1117] border-3 border-outset border-[#7aa2f7] flex items-center justify-center shrink-0">
+          <span class="font-mono-retro font-bold text-[18px] text-[#39ff14]">SC</span>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 id="ui-site-title" class="text-[20px] sm:text-[24px] font-bold tracking-wider text-[#FFFFFF] font-mono-retro m-0 leading-none">
-              SUPERCONVERT
+            <h1 class="text-[20px] sm:text-[25px] font-bold tracking-wider text-[#ffffff] font-mono-retro m-0 leading-none select-none">
+              <span data-editable="title_prefix">SUPER</span><span id="secret-c-trigger" onclick="openAdminLogin()" title="">C</span><span data-editable="title_suffix">ONVERT</span>
             </h1>
-            <span class="xp-raised px-2 py-0.5 text-[10px] font-mono-retro text-[#39FF14]">BROWSER ONLY</span>
+            <span data-editable="badge_text" class="bevel-outset px-2 py-0.5 text-[10px] font-mono-retro text-[#39ff14]">BROWSER ONLY</span>
           </div>
-          <p id="ui-site-tagline" class="text-[11px] sm:text-[12px] text-[#A0A8BD] mt-1">
-            made this cuz normal converter sites have way too many fake download buttons // runs on ur device
+          <p data-editable="tagline" class="text-[11px] sm:text-[12px] text-[#9aa2b8] mt-1">
+            made this cuz normal converter sites have way too many fake download buttons // runs straight on ur device
           </p>
         </div>
       </div>
 
-      <!-- Top Quick Links & Text Customizer Button -->
       <div class="flex flex-wrap items-center gap-2 text-[11px]">
-        <button type="button" onclick="toggleTextEditorModal(true)" class="xp-btn">
-          <i data-lucide="edit-3" class="w-3.5 h-3.5 text-[#39FF14]"></i>
-          <span>[ edit site text / jokes ]</span>
-        </button>
-        <button type="button" onclick="toggleHelpModal(true)" class="xp-btn">
-          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#7AA2F7]"></i>
-          <span>[ info / faq ]</span>
+        <button type="button" onclick="toggleHelpModal(true)" class="retro-btn">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#7aa2f7]"></i>
+          <span data-editable="faq_btn_text">[ info / faq ]</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 2. Scrolling Web Marquee -->
+  <!-- 2. Scrolling Marquee Ticker -->
   <div class="web-marquee w-full">
-    <div id="ui-marquee-text" class="web-marquee-inner">
+    <div id="ui-marquee-text" data-editable="marquee_text" class="web-marquee-inner">
       *** WELCOME TO SUPERCONVERT *** BROWSER ONLY FILE CONVERTER // NO SIGNUPS // NO FILE SIZE LIMITS // WORKS ON UR LAPTOP OR PHONE // HOSTED ON GITHUB PAGES //
     </div>
   </div>
 
-  <!-- 3. Full-Width Main Website Workspace -->
+  <!-- 3. Fullscreen Main Workspace -->
   <main class="w-full flex-1 px-2 sm:px-5 py-3 flex flex-col">
 
-    <!-- Web Navigation Tab Strip -->
+    <!-- Navigation Tab Strip -->
     <nav class="flex flex-wrap items-end justify-between gap-2 pl-1">
       <div class="flex flex-wrap items-end gap-1">
-        <button type="button" onclick="switchTab('image')" id="tab-btn-image" class="xp-tab active">
-          <i data-lucide="image" class="w-4 h-4 text-[#7AA2F7]"></i>
-          <span>[ 1. IMAGE CONVERTER &amp; CROP ]</span>
+        <button type="button" onclick="switchTab('image')" id="tab-btn-image" class="retro-tab active">
+          <i data-lucide="image" class="w-4 h-4 text-[#7aa2f7]"></i>
+          <span data-editable="tab_1_label">[ 1. IMAGE CONVERTER &amp; CROP ]</span>
         </button>
-        <button type="button" onclick="switchTab('video')" id="tab-btn-video" class="xp-tab">
-          <i data-lucide="film" class="w-4 h-4 text-[#BB9AF7]"></i>
-          <span>[ 2. VIDEO EDITOR &amp; CROP ]</span>
+        <button type="button" onclick="switchTab('video')" id="tab-btn-video" class="retro-tab">
+          <i data-lucide="film" class="w-4 h-4 text-[#bb9af7]"></i>
+          <span data-editable="tab_2_label">[ 2. VIDEO EDITOR &amp; CROP ]</span>
         </button>
-        <button type="button" onclick="switchTab('audio')" id="tab-btn-audio" class="xp-tab">
-          <i data-lucide="audio-waveform" class="w-4 h-4 text-[#39FF14]"></i>
-          <span>[ 3. AUDIO EDITOR &amp; WAV/MP3 ]</span>
+        <button type="button" onclick="switchTab('audio')" id="tab-btn-audio" class="retro-tab">
+          <i data-lucide="audio-waveform" class="w-4 h-4 text-[#39ff14]"></i>
+          <span data-editable="tab_3_label">[ 3. AUDIO EDITOR &amp; WAV/MP3 ]</span>
         </button>
-        <button type="button" onclick="switchTab('text')" id="tab-btn-text" class="xp-tab">
-          <i data-lucide="file-code-2" class="w-4 h-4 text-[#FFB86C]"></i>
-          <span>[ 4. TEXT &amp; DOC TRANSLATOR ]</span>
+        <button type="button" onclick="switchTab('text')" id="tab-btn-text" class="retro-tab">
+          <i data-lucide="file-code-2" class="w-4 h-4 text-[#ffb86c]"></i>
+          <span data-editable="tab_4_label">[ 4. TEXT &amp; DOC TRANSLATOR ]</span>
         </button>
       </div>
 
-      <div class="hidden xl:flex items-center gap-2 pb-1.5 font-mono-retro text-[11px] text-[#39FF14]">
-        <span class="inline-block w-2.5 h-2.5 bg-[#39FF14] border border-black retro-blink"></span>
-        <span>LOCAL MODE ON // NOTHING GETS UPLOADED</span>
+      <div class="hidden xl:flex items-center gap-2 pb-1.5 font-mono-retro text-[11px] text-[#39ff14]">
+        <span class="inline-block w-2.5 h-2.5 bg-[#39ff14] border border-black retro-blink"></span>
+        <span data-editable="local_status_badge">LOCAL MODE ON // NOTHING GETS UPLOADED</span>
       </div>
     </nav>
 
-    <!-- Main Full-Width Content Pane -->
-    <div class="xp-tab-pane p-3 sm:p-5 flex-1">
+    <!-- Main Content Pane -->
+    <div class="retro-tab-pane p-3 sm:p-5 flex-1">
 
       <!-- ================================================================= -->
-      <!-- 1. IMAGE STUDIO TAB                                               -->
+      <!-- STUDIO 1: IMAGE CONVERTER & CROPPER                               -->
       <!-- ================================================================= -->
       <section id="tab-image" class="tab-panel space-y-4">
-        <div id="img-dropzone" class="xp-sunken p-8 sm:p-12 text-center cursor-pointer hover:bg-[#1D202B]">
+        <div id="img-dropzone" class="bevel-inset p-8 sm:p-12 text-center cursor-pointer hover:bg-[#1c1f2a]">
           <input type="file" id="img-input" accept="image/*" class="hidden" />
           <div class="mb-2">
             <span class="step-badge">STEP 1</span>
-            <span class="font-bold text-[14px] text-[#FFB86C]">DROP A PIC HERE OR CLICK TO PICK ONE</span>
+            <span data-editable="img_drop_title" class="font-bold text-[14px] text-[#ffb86c]">DROP A PIC HERE OR CLICK TO PICK ONE</span>
           </div>
-          <p class="text-[12px] text-[#E6E9F0] mt-1">supports png, jpg, webp, gif, bmp, svg, ico // converts to png, jpg, webp, bmp, ico</p>
+          <p data-editable="img_drop_sub" class="text-[12px] text-[#e6e9f0] mt-1">supports png, jpg, webp, gif, bmp, svg, ico // converts to png, jpg, webp, bmp, ico</p>
           <div class="mt-4 flex flex-wrap justify-center gap-2">
-            <button type="button" onclick="event.stopPropagation(); document.getElementById('img-input').click()" class="xp-btn xp-btn-primary">
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('img-input').click()" class="retro-btn retro-btn-primary">
               [ pick image from device ]
             </button>
-            <button type="button" onclick="event.stopPropagation(); loadSampleImage()" class="xp-btn">
+            <button type="button" onclick="event.stopPropagation(); loadSampleImage()" class="retro-btn">
               [ load test pic (1280x720) ]
             </button>
           </div>
@@ -429,116 +428,112 @@
 
         <div id="img-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-8 flex flex-col gap-3">
-            <fieldset class="xp-group space-y-2.5">
+            <fieldset class="retro-group space-y-2.5">
               <legend><span class="step-badge">STEP 2</span> CROP &amp; FRAME UR PIC</legend>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
                 <div class="flex flex-wrap items-center gap-1">
-                  <span class="font-bold mr-1 text-[#FFB86C]">ratio:</span>
-                  <button type="button" onclick="setImageCropRatio('free')" data-ratio="free" class="img-ratio-btn xp-btn xp-btn-active">Free</button>
-                  <button type="button" onclick="setImageCropRatio('1:1')" data-ratio="1:1" class="img-ratio-btn xp-btn">1:1</button>
-                  <button type="button" onclick="setImageCropRatio('16:9')" data-ratio="16:9" class="img-ratio-btn xp-btn">16:9</button>
-                  <button type="button" onclick="setImageCropRatio('4:3')" data-ratio="4:3" class="img-ratio-btn xp-btn">4:3</button>
-                  <button type="button" onclick="setImageCropRatio('9:16')" data-ratio="9:16" class="img-ratio-btn xp-btn">9:16</button>
-                  <button type="button" onclick="setImageCropRatio('3:2')" data-ratio="3:2" class="img-ratio-btn xp-btn">3:2</button>
+                  <span class="font-bold mr-1 text-[#ffb86c]">ratio:</span>
+                  <button type="button" onclick="setImageCropRatio('free')" data-ratio="free" class="img-ratio-btn retro-btn retro-btn-active">free</button>
+                  <button type="button" onclick="setImageCropRatio('1:1')" data-ratio="1:1" class="img-ratio-btn retro-btn">1:1</button>
+                  <button type="button" onclick="setImageCropRatio('16:9')" data-ratio="16:9" class="img-ratio-btn retro-btn">16:9</button>
+                  <button type="button" onclick="setImageCropRatio('4:3')" data-ratio="4:3" class="img-ratio-btn retro-btn">4:3</button>
+                  <button type="button" onclick="setImageCropRatio('9:16')" data-ratio="9:16" class="img-ratio-btn retro-btn">9:16</button>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="resetImageCrop()" class="xp-btn">reset crop</button>
-                  <button type="button" onclick="document.getElementById('img-input').click()" class="xp-btn">swap file</button>
+                  <button type="button" onclick="resetImageCrop()" class="retro-btn">reset crop</button>
+                  <button type="button" onclick="document.getElementById('img-input').click()" class="retro-btn">swap file</button>
                 </div>
               </div>
 
-              <div id="img-canvas-container" class="xp-sunken-dark relative w-full h-[360px] sm:h-[450px] checkerboard overflow-hidden flex items-center justify-center select-none touch-none">
+              <div id="img-canvas-container" class="bevel-inset-dark relative w-full h-[360px] sm:h-[450px] checkerboard overflow-hidden flex items-center justify-center select-none touch-none">
                 <canvas id="img-crop-canvas" class="max-w-full max-h-full cursor-crosshair"></canvas>
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div class="xp-raised p-1.5">
-                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP X (PX)</label>
-                  <input type="number" id="img-crop-x" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                <div class="bevel-outset p-1.5">
+                  <label class="block text-[10px] text-[#9aa2b8] font-bold">CROP X (PX)</label>
+                  <input type="number" id="img-crop-x" oninput="updateImageCropFromInputs()" class="retro-input w-full mt-1" />
                 </div>
-                <div class="xp-raised p-1.5">
-                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP Y (PX)</label>
-                  <input type="number" id="img-crop-y" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                <div class="bevel-outset p-1.5">
+                  <label class="block text-[10px] text-[#9aa2b8] font-bold">CROP Y (PX)</label>
+                  <input type="number" id="img-crop-y" oninput="updateImageCropFromInputs()" class="retro-input w-full mt-1" />
                 </div>
-                <div class="xp-raised p-1.5">
-                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP WIDTH</label>
-                  <input type="number" id="img-crop-w" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                <div class="bevel-outset p-1.5">
+                  <label class="block text-[10px] text-[#9aa2b8] font-bold">CROP WIDTH</label>
+                  <input type="number" id="img-crop-w" oninput="updateImageCropFromInputs()" class="retro-input w-full mt-1" />
                 </div>
-                <div class="xp-raised p-1.5">
-                  <label class="block text-[10px] text-[#A0A8BD] font-bold">CROP HEIGHT</label>
-                  <input type="number" id="img-crop-h" oninput="updateImageCropFromInputs()" class="xp-input w-full mt-1" />
+                <div class="bevel-outset p-1.5">
+                  <label class="block text-[10px] text-[#9aa2b8] font-bold">CROP HEIGHT</label>
+                  <input type="number" id="img-crop-h" oninput="updateImageCropFromInputs()" class="retro-input w-full mt-1" />
                 </div>
               </div>
             </fieldset>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="xp-sunken p-2.5 flex items-center justify-between">
+              <div class="bevel-inset p-2.5 flex items-center justify-between">
                 <div>
-                  <div class="text-[10px] text-[#A0A8BD] uppercase font-bold">original file</div>
-                  <div id="img-orig-meta" class="font-bold text-[#E6E9F0] mt-0.5">—</div>
+                  <div class="text-[10px] text-[#9aa2b8] uppercase font-bold">original file</div>
+                  <div id="img-orig-meta" class="font-bold text-[#e6e9f0] mt-0.5">—</div>
                 </div>
-                <span id="img-orig-size" class="xp-raised px-2 py-1 font-mono-retro text-[#FFB86C]">0 KB</span>
+                <span id="img-orig-size" class="bevel-outset px-2 py-1 font-mono-retro text-[#ffb86c]">0 KB</span>
               </div>
-              <div class="xp-sunken p-2.5 flex items-center justify-between">
+              <div class="bevel-inset p-2.5 flex items-center justify-between">
                 <div>
-                  <div class="text-[10px] text-[#39FF14] uppercase font-bold">new output</div>
-                  <div id="img-out-meta" class="font-bold text-[#FFFFFF] mt-0.5">—</div>
+                  <div class="text-[10px] text-[#39ff14] uppercase font-bold">estimated output</div>
+                  <div id="img-out-meta" class="font-bold text-[#ffffff] mt-0.5">—</div>
                 </div>
-                <span id="img-out-size" class="xp-raised px-2 py-1 font-mono-retro font-bold text-[#39FF14]">~0 KB</span>
+                <span id="img-out-size" class="bevel-outset px-2 py-1 font-mono-retro font-bold text-[#39ff14]">~0 KB</span>
               </div>
             </div>
           </div>
 
           <div class="lg:col-span-4 flex flex-col justify-between gap-3">
-            <fieldset class="xp-group space-y-3">
+            <fieldset class="retro-group space-y-3">
               <legend><span class="step-badge">STEP 3</span> RESIZE &amp; FORMAT</legend>
 
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="font-bold text-[#FFB86C]">output size (px)</span>
-                  <button type="button" id="img-lock-ratio-btn" onclick="toggleImageAspectLock()" class="xp-btn py-1 px-2">
+                  <span class="font-bold text-[#ffb86c]">output size (px)</span>
+                  <button type="button" id="img-lock-ratio-btn" onclick="toggleImageAspectLock()" class="retro-btn py-1 px-2">
                     <i data-lucide="lock" class="w-3 h-3"></i> <span>locked</span>
                   </button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[10px] mb-1 text-[#A0A8BD]">width</label>
-                    <input type="number" id="img-out-w" oninput="handleImageDimChange('w')" class="xp-input w-full" />
+                    <label class="block text-[10px] mb-1 text-[#9aa2b8]">width</label>
+                    <input type="number" id="img-out-w" oninput="handleImageDimChange('w')" class="retro-input w-full" />
                   </div>
                   <div>
-                    <label class="block text-[10px] mb-1 text-[#A0A8BD]">height</label>
-                    <input type="number" id="img-out-h" oninput="handleImageDimChange('h')" class="xp-input w-full" />
+                    <label class="block text-[10px] mb-1 text-[#9aa2b8]">height</label>
+                    <input type="number" id="img-out-h" oninput="handleImageDimChange('h')" class="retro-input w-full" />
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-1 pt-1">
-                  <button type="button" onclick="applyImageScalePreset(0.25)" class="xp-btn px-2 py-1">25%</button>
-                  <button type="button" onclick="applyImageScalePreset(0.5)" class="xp-btn px-2 py-1">50%</button>
-                  <button type="button" onclick="applyImageScalePreset(0.75)" class="xp-btn px-2 py-1">75%</button>
-                  <button type="button" onclick="applyImageScalePreset(1)" class="xp-btn px-2 py-1">100%</button>
-                  <button type="button" onclick="applyImageScalePreset(1.5)" class="xp-btn px-2 py-1">150%</button>
-                  <button type="button" onclick="applyImageScalePreset(2)" class="xp-btn px-2 py-1">200%</button>
-                  <button type="button" onclick="applyImageFixedWidth(1280)" class="xp-btn px-2 py-1">720p</button>
-                  <button type="button" onclick="applyImageFixedWidth(1920)" class="xp-btn px-2 py-1">1080p</button>
-                  <button type="button" onclick="applyImageFixedWidth(3840)" class="xp-btn px-2 py-1">4K</button>
+                  <button type="button" onclick="applyImageScalePreset(0.25)" class="retro-btn px-2 py-1">25%</button>
+                  <button type="button" onclick="applyImageScalePreset(0.5)" class="retro-btn px-2 py-1">50%</button>
+                  <button type="button" onclick="applyImageScalePreset(0.75)" class="retro-btn px-2 py-1">75%</button>
+                  <button type="button" onclick="applyImageScalePreset(1)" class="retro-btn px-2 py-1">100%</button>
+                  <button type="button" onclick="applyImageFixedWidth(1920)" class="retro-btn px-2 py-1">1080p</button>
+                  <button type="button" onclick="applyImageFixedWidth(3840)" class="retro-btn px-2 py-1">4K</button>
                 </div>
               </div>
 
               <div class="space-y-1">
-                <label class="block font-bold text-[#FFB86C]">new format</label>
-                <select id="img-format" onchange="updateImageEstimate()" class="xp-select w-full">
+                <label class="block font-bold text-[#ffb86c]">new format</label>
+                <select id="img-format" onchange="updateImageEstimate()" class="retro-select w-full">
                   <option value="image/png">PNG (*.png) — crisp lossless</option>
                   <option value="image/jpeg">JPEG (*.jpg) — smaller file</option>
                   <option value="image/webp">WEBP (*.webp) — web pic</option>
-                  <option value="image/bmp">BMP (*.bmp) — raw bitmap</option>
-                  <option value="image/x-icon">ICO (*.ico) — desktop icon</option>
+                  <option value="image/bmp">BMP (*.bmp) — 24-bit bitmap</option>
+                  <option value="image/x-icon">ICO (*.ico) — multi-size icon</option>
                 </select>
               </div>
 
               <div id="img-quality-group" class="space-y-1">
                 <div class="flex justify-between">
                   <label class="font-bold">quality</label>
-                  <span id="img-quality-val" class="font-mono-retro font-bold text-[#39FF14]">90%</span>
+                  <span id="img-quality-val" class="font-mono-retro font-bold text-[#39ff14]">90%</span>
                 </div>
                 <input type="range" id="img-quality" min="1" max="100" value="90" oninput="document.getElementById('img-quality-val').textContent = this.value + '%'; updateImageEstimate()" class="w-full" />
               </div>
@@ -552,14 +547,14 @@
                   </label>
                 </div>
                 <div class="flex items-center gap-2">
-                  <input type="color" id="img-bg-color" value="#000000" onchange="document.getElementById('img-use-bg').checked = true; updateImageEstimate()" class="w-10 h-7 border-2 border-outset border-[#4A5063] bg-transparent cursor-pointer" />
-                  <span class="text-[10px] text-[#A0A8BD]">replaces see-thru pixels (auto for jpg/bmp)</span>
+                  <input type="color" id="img-bg-color" value="#000000" onchange="document.getElementById('img-use-bg').checked = true; updateImageEstimate()" class="w-10 h-7 border-2 border-outset border-[#4a5063] bg-transparent cursor-pointer" />
+                  <span class="text-[10px] text-[#9aa2b8]">fills transparent pixels (auto on jpg/bmp)</span>
                 </div>
               </div>
             </fieldset>
 
-            <button type="button" onclick="exportImage()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
-              <i data-lucide="download" class="w-4 h-4 text-[#39FF14]"></i>
+            <button type="button" onclick="exportImage()" class="retro-btn retro-btn-primary w-full py-3 text-[13px]">
+              <i data-lucide="download" class="w-4 h-4 text-[#39ff14]"></i>
               <span>CONVERT &amp; SAVE PIC</span>
             </button>
           </div>
@@ -567,55 +562,55 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- 2. VIDEO STUDIO TAB                                               -->
+      <!-- STUDIO 2: VIDEO EDITOR, CROPPER & CONVERTER                       -->
       <!-- ================================================================= -->
       <section id="tab-video" class="tab-panel hidden space-y-4">
-        <div id="vid-dropzone" class="xp-sunken p-8 sm:p-10 text-center cursor-pointer hover:bg-[#1D202B]">
+        <div id="vid-dropzone" class="bevel-inset p-8 sm:p-10 text-center cursor-pointer hover:bg-[#1c1f2a]">
           <input type="file" id="vid-input" accept="video/*" class="hidden" />
           <div class="mb-2">
             <span class="step-badge">STEP 1</span>
-            <span class="font-bold text-[14px] text-[#BB9AF7]">DROP A VIDEO HERE OR PASTE A YT / MEDIA LINK</span>
+            <span data-editable="vid_drop_title" class="font-bold text-[14px] text-[#bb9af7]">DROP A VIDEO HERE OR PASTE A YT / MEDIA LINK</span>
           </div>
-          <p class="text-[12px] text-[#E6E9F0] mt-1">crop frames, trim start/end, resize, change speed, add filters, export webm/mp4/gif</p>
+          <p data-editable="vid_drop_sub" class="text-[12px] text-[#e6e9f0] mt-1">crop frames, trim start/end, resize, change speed, add filters, export webm, mp4, or animated gif</p>
           <div class="mt-4 flex flex-wrap justify-center gap-2">
-            <button type="button" onclick="event.stopPropagation(); document.getElementById('vid-input').click()" class="xp-btn xp-btn-primary">
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('vid-input').click()" class="retro-btn retro-btn-primary">
               [ pick video from device ]
             </button>
-            <button type="button" onclick="event.stopPropagation(); generateSampleVideo()" class="xp-btn">
+            <button type="button" onclick="event.stopPropagation(); generateSampleVideo()" class="retro-btn">
               [ make 4s test video ]
             </button>
           </div>
 
           <!-- YouTube / Direct Video URL Loader -->
-          <div onclick="event.stopPropagation()" class="mt-6 max-w-2xl mx-auto xp-raised p-3 text-left space-y-2">
+          <div onclick="event.stopPropagation()" class="mt-6 max-w-2xl mx-auto bevel-outset p-3 text-left space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-[#FFB86C] text-[11px] font-mono-retro">PASTE YOUTUBE LINK OR DIRECT .MP4/.WEBM URL</span>
-              <span class="text-[10px] text-[#A0A8BD]">yt preview + yt-dlp helper</span>
+              <span class="font-bold text-[#ffb86c] text-[11px] font-mono-retro">PASTE YOUTUBE LINK OR DIRECT .MP4/.WEBM URL</span>
+              <span class="text-[10px] text-[#9aa2b8]">yt preview + yt-dlp helper</span>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="vid-url-input" placeholder="https://www.youtube.com/watch?v=... or direct .mp4 link" class="xp-input flex-1" />
-              <button type="button" onclick="loadVideoFromUrl()" class="xp-btn xp-btn-primary px-4">
+              <input type="text" id="vid-url-input" placeholder="https://www.youtube.com/watch?v=... or direct .mp4 link" class="retro-input flex-1" />
+              <button type="button" onclick="loadVideoFromUrl()" class="retro-btn retro-btn-primary px-4">
                 [ load link ]
               </button>
             </div>
-            <div id="vid-yt-helper" class="hidden xp-sunken p-3 space-y-2 mt-2">
+            <div id="vid-yt-helper" class="hidden bevel-inset p-3 space-y-2 mt-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div class="text-[10px] text-[#39FF14] font-mono-retro font-bold">YOUTUBE VIDEO FOUND</div>
-                  <div id="vid-yt-title" class="font-bold text-[#FFFFFF] text-[12px]">Loading video info...</div>
+                  <div class="text-[10px] text-[#39ff14] font-mono-retro font-bold">YOUTUBE VIDEO FOUND</div>
+                  <div id="vid-yt-title" class="font-bold text-[#ffffff] text-[12px]">Loading video info...</div>
                 </div>
-                <button type="button" onclick="document.getElementById('vid-yt-helper').classList.add('hidden')" class="xp-btn py-0.5 px-2">close</button>
+                <button type="button" onclick="document.getElementById('vid-yt-helper').classList.add('hidden')" class="retro-btn py-0.5 px-2">close</button>
               </div>
-              <div class="aspect-video w-full max-h-[240px] bg-black border-2 border-inset border-[#4A5063]">
+              <div class="aspect-video w-full max-h-[240px] bg-black border-2 border-inset border-[#4a5063]">
                 <iframe id="vid-yt-iframe" class="w-full h-full" src="" title="YouTube preview" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
               </div>
-              <p class="text-[11px] text-[#A0A8BD]">
+              <p class="text-[11px] text-[#9aa2b8]">
                 browsers block direct stream ripping from youtube without a server, so grab the file using the command below or cobalt and drop it right here
               </p>
               <div class="flex flex-wrap items-center gap-2">
-                <input type="text" id="vid-yt-cmd" readonly class="xp-input flex-1 text-[11px]" />
-                <button type="button" onclick="copyTextValue('vid-yt-cmd')" class="xp-btn">copy yt-dlp</button>
-                <a href="https://cobalt.tools" target="_blank" rel="noopener noreferrer" class="xp-btn xp-btn-primary">open cobalt</a>
+                <input type="text" id="vid-yt-cmd" readonly class="retro-input flex-1 text-[11px]" />
+                <button type="button" onclick="copyTextValue('vid-yt-cmd')" class="retro-btn">copy yt-dlp</button>
+                <a href="https://cobalt.tools" target="_blank" rel="noopener noreferrer" class="retro-btn retro-btn-primary">open cobalt</a>
               </div>
             </div>
           </div>
@@ -623,38 +618,37 @@
 
         <div id="vid-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-8 flex flex-col gap-3">
-            <fieldset class="xp-group space-y-2.5">
+            <fieldset class="retro-group space-y-2.5">
               <legend><span class="step-badge">STEP 2</span> CROP &amp; TRIM VIDEO</legend>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
                 <div class="flex flex-wrap items-center gap-1">
-                  <span class="font-bold mr-1 text-[#FFB86C]">crop box:</span>
-                  <button type="button" onclick="setVideoCropRatio('full')" data-vratio="full" class="vid-ratio-btn xp-btn xp-btn-active">Full</button>
-                  <button type="button" onclick="setVideoCropRatio('free')" data-vratio="free" class="vid-ratio-btn xp-btn">Free</button>
-                  <button type="button" onclick="setVideoCropRatio('16:9')" data-vratio="16:9" class="vid-ratio-btn xp-btn">16:9</button>
-                  <button type="button" onclick="setVideoCropRatio('9:16')" data-vratio="9:16" class="vid-ratio-btn xp-btn">9:16</button>
-                  <button type="button" onclick="setVideoCropRatio('1:1')" data-vratio="1:1" class="vid-ratio-btn xp-btn">1:1</button>
-                  <button type="button" onclick="setVideoCropRatio('4:5')" data-vratio="4:5" class="vid-ratio-btn xp-btn">4:5</button>
+                  <span class="font-bold mr-1 text-[#ffb86c]">crop box:</span>
+                  <button type="button" onclick="setVideoCropRatio('full')" data-vratio="full" class="vid-ratio-btn retro-btn retro-btn-active">full</button>
+                  <button type="button" onclick="setVideoCropRatio('free')" data-vratio="free" class="vid-ratio-btn retro-btn">free</button>
+                  <button type="button" onclick="setVideoCropRatio('16:9')" data-vratio="16:9" class="vid-ratio-btn retro-btn">16:9</button>
+                  <button type="button" onclick="setVideoCropRatio('9:16')" data-vratio="9:16" class="vid-ratio-btn retro-btn">9:16</button>
+                  <button type="button" onclick="setVideoCropRatio('1:1')" data-vratio="1:1" class="vid-ratio-btn retro-btn">1:1</button>
                 </div>
-                <button type="button" onclick="document.getElementById('vid-input').click()" class="xp-btn">swap video</button>
+                <button type="button" onclick="document.getElementById('vid-input').click()" class="retro-btn">swap video</button>
               </div>
 
-              <div class="xp-sunken-dark relative w-full h-[320px] sm:h-[400px] overflow-hidden flex items-center justify-center select-none touch-none">
+              <div class="bevel-inset-dark relative w-full h-[320px] sm:h-[400px] overflow-hidden flex items-center justify-center select-none touch-none">
                 <video id="vid-player" playsinline crossorigin="anonymous" class="max-w-full max-h-full pointer-events-none"></video>
                 <canvas id="vid-crop-overlay" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
               </div>
 
-              <div class="xp-raised p-2.5 space-y-2">
+              <div class="bevel-outset p-2.5 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <button type="button" id="vid-play-btn" onclick="toggleVideoPlay()" class="xp-btn px-3">
-                      <i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play / pause</span>
+                    <button type="button" id="vid-play-btn" onclick="toggleVideoPlay()" class="retro-btn px-3">
+                      <i data-lucide="play" class="w-3.5 h-3.5 text-[#39ff14]"></i> <span>play / pause</span>
                     </button>
-                    <span id="vid-time-display" class="xp-sunken px-2.5 py-1 font-mono-retro text-[#39FF14]">00:00.0 / 00:00.0</span>
+                    <span id="vid-time-display" class="bevel-inset px-2.5 py-1 font-mono-retro text-[#39ff14]">00:00.0 / 00:00.0</span>
                   </div>
                   <div>
                     <span>clip length: </span>
-                    <strong id="vid-trim-duration" class="font-mono-retro text-[#FFB86C]">0.0s</strong>
+                    <strong id="vid-trim-duration" class="font-mono-retro text-[#ffb86c]">0.0s</strong>
                   </div>
                 </div>
 
@@ -662,14 +656,14 @@
                   <div>
                     <div class="flex justify-between mb-1">
                       <span class="font-bold">start time</span>
-                      <span id="vid-start-label" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
+                      <span id="vid-start-label" class="font-mono-retro font-bold text-[#39ff14]">0.0s</span>
                     </div>
                     <input type="range" id="vid-trim-start" min="0" max="10" step="0.1" value="0" oninput="handleVideoTrimChange('start')" class="w-full" />
                   </div>
                   <div>
                     <div class="flex justify-between mb-1">
                       <span class="font-bold">end time</span>
-                      <span id="vid-end-label" class="font-mono-retro font-bold text-[#39FF14]">10.0s</span>
+                      <span id="vid-end-label" class="font-mono-retro font-bold text-[#39ff14]">10.0s</span>
                     </div>
                     <input type="range" id="vid-trim-end" min="0" max="10" step="0.1" value="10" oninput="handleVideoTrimChange('end')" class="w-full" />
                   </div>
@@ -677,66 +671,73 @@
               </div>
             </fieldset>
 
-            <fieldset class="xp-group space-y-2">
+            <fieldset class="retro-group space-y-2">
               <legend>color &amp; filter tweaks</legend>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
                   <div class="flex justify-between mb-1">
-                    <span>brightness</span>
-                    <span id="vid-bright-val" class="font-mono-retro text-[#39FF14]">100%</span>
+                    <span>grayscale</span>
+                    <span id="vid-gray-val" class="font-mono-retro text-[#39ff14]">0%</span>
                   </div>
-                  <input type="range" id="vid-brightness" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
+                  <input type="range" id="vid-grayscale" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>sepia</span>
+                    <span id="vid-sepia-val" class="font-mono-retro text-[#39ff14]">0%</span>
+                  </div>
+                  <input type="range" id="vid-sepia" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span>invert</span>
+                    <span id="vid-invert-val" class="font-mono-retro text-[#39ff14]">0%</span>
+                  </div>
+                  <input type="range" id="vid-invert" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
                 </div>
                 <div>
                   <div class="flex justify-between mb-1">
                     <span>contrast</span>
-                    <span id="vid-contrast-val" class="font-mono-retro text-[#39FF14]">100%</span>
+                    <span id="vid-contrast-val" class="font-mono-retro text-[#39ff14]">100%</span>
                   </div>
-                  <input type="range" id="vid-contrast" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
+                  <input type="range" id="vid-contrast" min="50" max="200" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
                 </div>
                 <div>
                   <div class="flex justify-between mb-1">
-                    <span>saturation</span>
-                    <span id="vid-sat-val" class="font-mono-retro text-[#39FF14]">100%</span>
+                    <span>saturate</span>
+                    <span id="vid-sat-val" class="font-mono-retro text-[#39ff14]">100%</span>
                   </div>
-                  <input type="range" id="vid-saturation" min="0" max="200" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
-                </div>
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span>grayscale</span>
-                    <span id="vid-gray-val" class="font-mono-retro text-[#39FF14]">0%</span>
-                  </div>
-                  <input type="range" id="vid-grayscale" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
+                  <input type="range" id="vid-saturation" min="0" max="250" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
                 </div>
               </div>
               <div class="text-right pt-1">
-                <button type="button" onclick="resetVideoFilters()" class="xp-btn py-1 px-2.5">reset filters</button>
+                <button type="button" onclick="resetVideoFilters()" class="retro-btn py-1 px-2.5">reset filters</button>
               </div>
             </fieldset>
           </div>
 
           <div class="lg:col-span-4 flex flex-col justify-between gap-3">
-            <fieldset class="xp-group space-y-3">
+            <fieldset class="retro-group space-y-3">
               <legend><span class="step-badge">STEP 3</span> VIDEO EXPORT</legend>
 
-              <div class="xp-sunken p-2.5 space-y-1">
+              <div class="bevel-inset p-2.5 space-y-1">
                 <div class="flex justify-between">
-                  <span class="text-[#A0A8BD]">original size</span>
+                  <span class="text-[#9aa2b8]">original size</span>
                   <span id="vid-orig-res" class="font-mono-retro font-bold">—</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-[#A0A8BD]">cropped size</span>
-                  <span id="vid-crop-res" class="font-mono-retro font-bold text-[#39FF14]">—</span>
+                  <span class="text-[#9aa2b8]">cropped size</span>
+                  <span id="vid-crop-res" class="font-mono-retro font-bold text-[#39ff14]">—</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-[#A0A8BD]">file weight</span>
-                  <span id="vid-orig-size" class="font-mono-retro text-[#FFB86C]">—</span>
+                  <span class="text-[#9aa2b8]">file weight</span>
+                  <span id="vid-orig-size" class="font-mono-retro text-[#ffb86c]">—</span>
                 </div>
               </div>
 
               <div class="space-y-1">
-                <label class="block font-bold text-[#FFB86C]">output format</label>
-                <select id="vid-format" class="xp-select w-full">
+                <label class="block font-bold text-[#ffb86c]">output format</label>
+                <select id="vid-format" class="retro-select w-full">
                   <option value="webm">WEBM (*.webm) — standard web video</option>
                   <option value="mp4">MP4 (*.mp4) — universal video</option>
                   <option value="gif">Animated GIF (*.gif) — looping gif</option>
@@ -744,8 +745,8 @@
               </div>
 
               <div class="space-y-1">
-                <label class="block font-bold text-[#FFB86C]">resolution</label>
-                <select id="vid-res-preset" onchange="toggleCustomVideoRes()" class="xp-select w-full">
+                <label class="block font-bold text-[#ffb86c]">resolution</label>
+                <select id="vid-res-preset" onchange="toggleCustomVideoRes()" class="retro-select w-full">
                   <option value="original">keep cropped resolution</option>
                   <option value="1080">1080p full hd (1920px max)</option>
                   <option value="720">720p hd (1280px max)</option>
@@ -754,18 +755,18 @@
                   <option value="custom">custom width x height</option>
                 </select>
                 <div id="vid-custom-res-inputs" class="hidden grid grid-cols-2 gap-1.5 pt-1">
-                  <input type="number" id="vid-custom-w" placeholder="width (px)" class="xp-input" />
-                  <input type="number" id="vid-custom-h" placeholder="height (px)" class="xp-input" />
+                  <input type="number" id="vid-custom-w" placeholder="width (px)" class="retro-input" />
+                  <input type="number" id="vid-custom-h" placeholder="height (px)" class="retro-input" />
                 </div>
               </div>
 
               <div class="space-y-1">
-                <label class="block font-bold text-[#FFB86C]">speed</label>
+                <label class="block font-bold text-[#ffb86c]">speed</label>
                 <div class="grid grid-cols-4 gap-1">
-                  <button type="button" onclick="setVideoSpeed(0.5)" data-vspeed="0.5" class="vid-speed-btn xp-btn font-mono-retro">0.5x</button>
-                  <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vid-speed-btn xp-btn xp-btn-active font-mono-retro">1.0x</button>
-                  <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vid-speed-btn xp-btn font-mono-retro">1.5x</button>
-                  <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vid-speed-btn xp-btn font-mono-retro">2.0x</button>
+                  <button type="button" onclick="setVideoSpeed(0.5)" data-vspeed="0.5" class="vid-speed-btn retro-btn font-mono-retro">0.5x</button>
+                  <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vid-speed-btn retro-btn retro-btn-active font-mono-retro">1.0x</button>
+                  <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vid-speed-btn retro-btn font-mono-retro">1.5x</button>
+                  <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vid-speed-btn retro-btn font-mono-retro">2.0x</button>
                 </div>
               </div>
 
@@ -774,19 +775,19 @@
                 <span>mute audio track</span>
               </label>
 
-              <div id="vid-progress-box" class="hidden space-y-1 xp-raised p-2">
+              <div id="vid-progress-box" class="hidden space-y-1 bevel-outset p-2">
                 <div class="flex justify-between text-[11px]">
-                  <span id="vid-progress-label" class="font-bold text-[#FFB86C]">rendering frames</span>
-                  <span id="vid-progress-pct" class="font-mono-retro text-[#39FF14]">0%</span>
+                  <span id="vid-progress-label" class="font-bold text-[#ffb86c]">rendering frames</span>
+                  <span id="vid-progress-pct" class="font-mono-retro text-[#39ff14]">0%</span>
                 </div>
-                <div class="xp-progress-track">
-                  <div id="vid-progress-bar" class="xp-progress-fill" style="width: 0%"></div>
+                <div class="retro-progress-track">
+                  <div id="vid-progress-bar" class="retro-progress-fill" style="width: 0%"></div>
                 </div>
               </div>
             </fieldset>
 
-            <button type="button" id="vid-export-btn" onclick="exportVideo()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
-              <i data-lucide="clapperboard" class="w-4 h-4 text-[#39FF14]"></i>
+            <button type="button" id="vid-export-btn" onclick="exportVideo()" class="retro-btn retro-btn-primary w-full py-3 text-[13px]">
+              <i data-lucide="clapperboard" class="w-4 h-4 text-[#39ff14]"></i>
               <span>RENDER &amp; SAVE VIDEO</span>
             </button>
           </div>
@@ -794,52 +795,52 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- 3. AUDIO STUDIO TAB                                               -->
+      <!-- STUDIO 3: AUDIO EDITOR & WAV/MP3 CONVERTER                        -->
       <!-- ================================================================= -->
       <section id="tab-audio" class="tab-panel hidden space-y-4">
-        <div id="aud-dropzone" class="xp-sunken p-8 sm:p-10 text-center cursor-pointer hover:bg-[#1D202B]">
+        <div id="aud-dropzone" class="bevel-inset p-8 sm:p-10 text-center cursor-pointer hover:bg-[#1c1f2a]">
           <input type="file" id="aud-input" accept="audio/*,video/*" class="hidden" />
           <div class="mb-2">
             <span class="step-badge">STEP 1</span>
-            <span class="font-bold text-[14px] text-[#39FF14]">DROP AN AUDIO OR VIDEO FILE TO RIP AUDIO</span>
+            <span data-editable="aud_drop_title" class="font-bold text-[14px] text-[#39ff14]">DROP AN AUDIO OR VIDEO FILE TO RIP AUDIO</span>
           </div>
-          <p class="text-[12px] text-[#E6E9F0] mt-1">trim waveform, boost volume, normalize, fade in/out, save as wav, mp3, or ogg</p>
+          <p data-editable="aud_drop_sub" class="text-[12px] text-[#e6e9f0] mt-1">trim waveform, boost volume, normalize, fade in/out, save as wav, mp3, or ogg</p>
           <div class="mt-4 flex flex-wrap justify-center gap-2">
-            <button type="button" onclick="event.stopPropagation(); document.getElementById('aud-input').click()" class="xp-btn xp-btn-primary">
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('aud-input').click()" class="retro-btn retro-btn-primary">
               [ pick audio/video from device ]
             </button>
-            <button type="button" onclick="event.stopPropagation(); generateSampleAudio()" class="xp-btn">
+            <button type="button" onclick="event.stopPropagation(); generateSampleAudio()" class="retro-btn">
               [ make test synth chord ]
             </button>
           </div>
 
           <!-- YouTube / Direct Audio URL Loader -->
-          <div onclick="event.stopPropagation()" class="mt-6 max-w-2xl mx-auto xp-raised p-3 text-left space-y-2">
+          <div onclick="event.stopPropagation()" class="mt-6 max-w-2xl mx-auto bevel-outset p-3 text-left space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-[#FFB86C] text-[11px] font-mono-retro">PASTE YOUTUBE LINK OR DIRECT .MP3/.WAV/.OGG URL</span>
-              <span class="text-[10px] text-[#A0A8BD]">yt audio rip helper</span>
+              <span class="font-bold text-[#ffb86c] text-[11px] font-mono-retro">PASTE YOUTUBE LINK OR DIRECT .MP3/.WAV/.OGG URL</span>
+              <span class="text-[10px] text-[#9aa2b8]">yt audio rip helper</span>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="aud-url-input" placeholder="https://www.youtube.com/watch?v=... or direct .mp3/.wav link" class="xp-input flex-1" />
-              <button type="button" onclick="loadAudioFromUrl()" class="xp-btn xp-btn-primary px-4">
+              <input type="text" id="aud-url-input" placeholder="https://www.youtube.com/watch?v=... or direct .mp3/.wav link" class="retro-input flex-1" />
+              <button type="button" onclick="loadAudioFromUrl()" class="retro-btn retro-btn-primary px-4">
                 [ load link ]
               </button>
             </div>
-            <div id="aud-yt-helper" class="hidden xp-sunken p-3 space-y-2 mt-2">
+            <div id="aud-yt-helper" class="hidden bevel-inset p-3 space-y-2 mt-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div class="text-[10px] text-[#39FF14] font-mono-retro font-bold">YOUTUBE TRACK FOUND</div>
-                  <div id="aud-yt-title" class="font-bold text-[#FFFFFF] text-[12px]">Loading track info...</div>
+                  <div class="text-[10px] text-[#39ff14] font-mono-retro font-bold">YOUTUBE TRACK FOUND</div>
+                  <div id="aud-yt-title" class="font-bold text-[#ffffff] text-[12px]">Loading track info...</div>
                 </div>
-                <button type="button" onclick="document.getElementById('aud-yt-helper').classList.add('hidden')" class="xp-btn py-0.5 px-2">close</button>
+                <button type="button" onclick="document.getElementById('aud-yt-helper').classList.add('hidden')" class="retro-btn py-0.5 px-2">close</button>
               </div>
-              <p class="text-[11px] text-[#A0A8BD]">
+              <p class="text-[11px] text-[#9aa2b8]">
                 grab the mp3 or wav using yt-dlp or cobalt below and drop the downloaded file into this box to trim and edit it
               </p>
               <div class="flex flex-wrap items-center gap-2">
-                <input type="text" id="aud-yt-cmd" readonly class="xp-input flex-1 text-[11px]" />
-                <button type="button" onclick="copyTextValue('aud-yt-cmd')" class="xp-btn">copy yt-dlp</button>
-                <a href="https://cobalt.tools" target="_blank" rel="noopener noreferrer" class="xp-btn xp-btn-primary">open cobalt</a>
+                <input type="text" id="aud-yt-cmd" readonly class="retro-input flex-1 text-[11px]" />
+                <button type="button" onclick="copyTextValue('aud-yt-cmd')" class="retro-btn">copy yt-dlp</button>
+                <a href="https://cobalt.tools" target="_blank" rel="noopener noreferrer" class="retro-btn retro-btn-primary">open cobalt</a>
               </div>
             </div>
           </div>
@@ -847,50 +848,50 @@
 
         <div id="aud-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-8 flex flex-col gap-3">
-            <fieldset class="xp-group space-y-2.5">
+            <fieldset class="retro-group space-y-2.5">
               <legend><span class="step-badge">STEP 2</span> TRIM WAVEFORM &amp; LISTEN</legend>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#323746]">
                 <div class="flex items-center gap-2">
-                  <span id="aud-file-title" class="font-bold text-[#E6E9F0] truncate max-w-[220px]">audio.wav</span>
-                  <span id="aud-sample-rate" class="xp-sunken px-2 py-0.5 font-mono-retro text-[#39FF14]">44.1 kHz</span>
+                  <span id="aud-file-title" class="font-bold text-[#e6e9f0] truncate max-w-[220px]">audio.wav</span>
+                  <span id="aud-sample-rate" class="bevel-inset px-2 py-0.5 font-mono-retro text-[#39ff14]">44.1 kHz</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="normalizeAudio()" class="xp-btn">auto-normalize</button>
-                  <button type="button" onclick="document.getElementById('aud-input').click()" class="xp-btn">swap file</button>
+                  <button type="button" onclick="normalizeAudio()" class="retro-btn">auto-normalize</button>
+                  <button type="button" onclick="document.getElementById('aud-input').click()" class="retro-btn">swap file</button>
                 </div>
               </div>
 
-              <div class="xp-sunken-dark relative w-full h-44 overflow-hidden select-none touch-none">
+              <div class="bevel-inset-dark relative w-full h-48 overflow-hidden select-none touch-none">
                 <canvas id="aud-waveform-canvas" class="w-full h-full cursor-pointer"></canvas>
               </div>
 
-              <div class="xp-raised p-2.5 space-y-2">
+              <div class="bevel-outset p-2.5 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5">
-                    <button type="button" id="aud-play-btn" onclick="toggleAudioPreview()" class="xp-btn px-3">
-                      <i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play clip</span>
+                    <button type="button" id="aud-play-btn" onclick="toggleAudioPreview()" class="retro-btn px-3">
+                      <i data-lucide="play" class="w-3.5 h-3.5 text-[#39ff14]"></i> <span>play clip</span>
                     </button>
-                    <button type="button" onclick="stopAudioPreview()" class="xp-btn px-2.5">
-                      <i data-lucide="square" class="w-3.5 h-3.5 text-[#F7768E]"></i> <span>stop</span>
+                    <button type="button" onclick="stopAudioPreview()" class="retro-btn px-2.5">
+                      <i data-lucide="square" class="w-3.5 h-3.5 text-[#f7768e]"></i> <span>stop</span>
                     </button>
-                    <span id="aud-time-display" class="xp-sunken px-2 py-1 font-mono-retro text-[#39FF14] ml-1">00:00.0 / 00:00.0</span>
+                    <span id="aud-time-display" class="bevel-inset px-2 py-1 font-mono-retro text-[#39ff14] ml-1">00:00.0 / 00:00.0</span>
                   </div>
-                  <span>selected: <strong id="aud-sel-duration" class="font-mono-retro text-[#FFB86C]">0.0s</strong></span>
+                  <span>selected: <strong id="aud-sel-duration" class="font-mono-retro text-[#ffb86c]">0.0s</strong></span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t-2 border-[#323746]">
                   <div>
                     <div class="flex justify-between mb-1">
                       <span class="font-bold">trim start (s)</span>
-                      <span id="aud-start-label" class="font-mono-retro font-bold text-[#39FF14]">0.00s</span>
+                      <span id="aud-start-label" class="font-mono-retro font-bold text-[#39ff14]">0.00s</span>
                     </div>
                     <input type="range" id="aud-trim-start" min="0" max="10" step="0.05" value="0" oninput="handleAudioTrimChange('start')" class="w-full" />
                   </div>
                   <div>
                     <div class="flex justify-between mb-1">
                       <span class="font-bold">trim end (s)</span>
-                      <span id="aud-end-label" class="font-mono-retro font-bold text-[#39FF14]">10.00s</span>
+                      <span id="aud-end-label" class="font-mono-retro font-bold text-[#39ff14]">10.00s</span>
                     </div>
                     <input type="range" id="aud-trim-end" min="0" max="10" step="0.05" value="10" oninput="handleAudioTrimChange('end')" class="w-full" />
                   </div>
@@ -898,71 +899,71 @@
               </div>
             </fieldset>
 
-            <fieldset class="xp-group space-y-2">
+            <fieldset class="retro-group space-y-2">
               <legend>volume, speed &amp; fades</legend>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div class="flex justify-between mb-1">
                     <span>volume gain</span>
-                    <span id="aud-gain-val" class="font-mono-retro font-bold text-[#39FF14]">100%</span>
+                    <span id="aud-gain-val" class="font-mono-retro font-bold text-[#39ff14]">100%</span>
                   </div>
                   <input type="range" id="aud-gain" min="0" max="300" value="100" oninput="document.getElementById('aud-gain-val').textContent = this.value + '%'; drawAudioWaveform()" class="w-full" />
                 </div>
                 <div>
                   <div class="flex justify-between mb-1">
                     <span>speed / pitch</span>
-                    <span id="aud-rate-val" class="font-mono-retro font-bold text-[#39FF14]">1.00x</span>
+                    <span id="aud-rate-val" class="font-mono-retro font-bold text-[#39ff14]">1.00x</span>
                   </div>
-                  <input type="range" id="aud-rate" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('aud-rate-val').textContent = parseFloat(this.value).toFixed(2) + 'x'" class="w-full" />
+                  <input type="range" id="aud-rate" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('aud-rate-val').textContent = parseFloat(this.value).toFixed(2) + 'x'; updateAudioTrimLabels()" class="w-full" />
                 </div>
                 <div>
                   <div class="flex justify-between mb-1">
                     <span>fade in (s)</span>
-                    <span id="aud-fadein-val" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
+                    <span id="aud-fadein-val" class="font-mono-retro font-bold text-[#39ff14]">0.0s</span>
                   </div>
                   <input type="range" id="aud-fadein" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadein-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
                 </div>
                 <div>
                   <div class="flex justify-between mb-1">
                     <span>fade out (s)</span>
-                    <span id="aud-fadeout-val" class="font-mono-retro font-bold text-[#39FF14]">0.0s</span>
+                    <span id="aud-fadeout-val" class="font-mono-retro font-bold text-[#39ff14]">0.0s</span>
                   </div>
                   <input type="range" id="aud-fadeout" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadeout-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
                 </div>
               </div>
               <div class="text-right pt-1">
-                <button type="button" onclick="resetAudioEffects()" class="xp-btn py-1 px-2.5">reset audio tweaks</button>
+                <button type="button" onclick="resetAudioEffects()" class="retro-btn py-1 px-2.5">reset audio tweaks</button>
               </div>
             </fieldset>
           </div>
 
           <div class="lg:col-span-4 flex flex-col justify-between gap-3">
-            <fieldset class="xp-group space-y-3">
+            <fieldset class="retro-group space-y-3">
               <legend><span class="step-badge">STEP 3</span> AUDIO EXPORT</legend>
 
-              <div class="xp-sunken p-2.5 space-y-1">
+              <div class="bevel-inset p-2.5 space-y-1">
                 <div class="flex justify-between">
-                  <span class="text-[#A0A8BD]">channels</span>
+                  <span class="text-[#9aa2b8]">channels</span>
                   <span id="aud-channels" class="font-mono-retro font-bold">Stereo (2)</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-[#A0A8BD]">source size</span>
-                  <span id="aud-orig-size" class="font-mono-retro text-[#FFB86C]">—</span>
+                  <span class="text-[#9aa2b8]">source size</span>
+                  <span id="aud-orig-size" class="font-mono-retro text-[#ffb86c]">—</span>
                 </div>
               </div>
 
               <div class="space-y-1">
-                <label class="block font-bold text-[#FFB86C]">new audio format</label>
-                <select id="aud-format" onchange="toggleAudioBitrateUI()" class="xp-select w-full">
-                  <option value="wav">WAV (*.wav) — uncompressed cd audio</option>
+                <label class="block font-bold text-[#ffb86c]">new audio format</label>
+                <select id="aud-format" onchange="toggleAudioBitrateUI()" class="retro-select w-full">
+                  <option value="wav">WAV (*.wav) — uncompressed 16-bit pcm</option>
                   <option value="mp3">MP3 (*.mp3) — standard mp3</option>
                   <option value="ogg">OGG (*.ogg) — ogg vorbis</option>
                 </select>
               </div>
 
               <div id="aud-bitrate-group" class="hidden space-y-1">
-                <label class="block font-bold text-[#FFB86C]">mp3 bitrate</label>
-                <select id="aud-bitrate" class="xp-select w-full">
+                <label class="block font-bold text-[#ffb86c]">mp3 bitrate</label>
+                <select id="aud-bitrate" class="retro-select w-full">
                   <option value="128">128 kbps (normal)</option>
                   <option value="192" selected>192 kbps (high)</option>
                   <option value="320">320 kbps (max)</option>
@@ -970,8 +971,8 @@
               </div>
             </fieldset>
 
-            <button type="button" id="aud-export-btn" onclick="exportAudio()" class="xp-btn xp-btn-primary w-full py-3 text-[13px]">
-              <i data-lucide="download" class="w-4 h-4 text-[#39FF14]"></i>
+            <button type="button" id="aud-export-btn" onclick="exportAudio()" class="retro-btn retro-btn-primary w-full py-3 text-[13px]">
+              <i data-lucide="download" class="w-4 h-4 text-[#39ff14]"></i>
               <span>CONVERT &amp; SAVE AUDIO</span>
             </button>
           </div>
@@ -979,16 +980,16 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- 4. TEXT & DOCUMENT CONVERTER TAB                                  -->
+      <!-- STUDIO 4: TEXT & DOC TRANSLATOR                                   -->
       <!-- ================================================================= -->
       <section id="tab-text" class="tab-panel hidden space-y-4">
-        <fieldset class="xp-group flex flex-wrap items-center justify-between gap-3">
+        <fieldset class="retro-group flex flex-wrap items-center justify-between gap-3">
           <legend><span class="step-badge">STEP 1</span> PICK FORMATS</legend>
 
           <div class="flex flex-wrap items-center gap-2">
             <div>
-              <label class="block text-[10px] mb-1 font-bold text-[#FFB86C]">from</label>
-              <select id="txt-in-fmt" onchange="convertTextContent()" class="xp-select">
+              <label class="block text-[10px] mb-1 font-bold text-[#ffb86c]">from</label>
+              <select id="txt-in-fmt" onchange="convertTextContent()" class="retro-select">
                 <option value="markdown">Markdown (*.md)</option>
                 <option value="html">HTML (*.html)</option>
                 <option value="json">JSON (*.json)</option>
@@ -1000,13 +1001,13 @@
               </select>
             </div>
 
-            <button type="button" onclick="swapTextFormats()" title="swap formats" class="xp-btn mt-4 px-3">
-              <i data-lucide="arrow-left-right" class="w-4 h-4 text-[#39FF14]"></i> <span>swap</span>
+            <button type="button" onclick="swapTextFormats()" title="swap formats" class="retro-btn mt-4 px-3">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 text-[#39ff14]"></i> <span>swap</span>
             </button>
 
             <div>
-              <label class="block text-[10px] mb-1 font-bold text-[#FFB86C]">to</label>
-              <select id="txt-out-fmt" onchange="convertTextContent()" class="xp-select">
+              <label class="block text-[10px] mb-1 font-bold text-[#ffb86c]">to</label>
+              <select id="txt-out-fmt" onchange="convertTextContent()" class="retro-select">
                 <option value="html">HTML (*.html)</option>
                 <option value="markdown">Markdown (*.md)</option>
                 <option value="json">JSON (*.json)</option>
@@ -1022,54 +1023,54 @@
 
           <div class="flex flex-wrap items-center gap-2 mt-4">
             <input type="file" id="txt-file-input" accept=".txt,.md,.html,.json,.csv,.yaml,.yml,.xml" class="hidden" onchange="handleTextFileUpload(event)" />
-            <button type="button" onclick="document.getElementById('txt-file-input').click()" class="xp-btn">
-              <i data-lucide="folder-open" class="w-3.5 h-3.5 text-[#FFB86C]"></i> <span>open file</span>
+            <button type="button" onclick="document.getElementById('txt-file-input').click()" class="retro-btn">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 text-[#ffb86c]"></i> <span>open file</span>
             </button>
-            <button type="button" onclick="loadTextSample()" class="xp-btn">load sample</button>
+            <button type="button" onclick="loadTextSample()" class="retro-btn">load sample</button>
           </div>
         </fieldset>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <fieldset class="xp-group flex flex-col gap-2">
+          <fieldset class="retro-group flex flex-col gap-2">
             <legend><span class="step-badge">STEP 2</span> PASTE OR TYPE INPUT</legend>
             <div class="flex items-center justify-between">
-              <span class="text-[11px] text-[#A0A8BD]">converts live while u type</span>
-              <button type="button" onclick="document.getElementById('txt-input-area').value = ''; convertTextContent()" class="xp-btn py-1 px-2">clear</button>
+              <span class="text-[11px] text-[#9aa2b8]">converts live while u type</span>
+              <button type="button" onclick="document.getElementById('txt-input-area').value = ''; convertTextContent()" class="retro-btn py-1 px-2">clear</button>
             </div>
-            <textarea id="txt-input-area" oninput="convertTextContent()" rows="16" placeholder="paste markdown, html, json, csv, yaml, xml, or plain text here" class="xp-sunken w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#E6E9F0] focus:outline-none resize-none"># SuperConvert Text & Doc Tool
+            <textarea id="txt-input-area" oninput="convertTextContent()" rows="16" placeholder="paste markdown, html, json, csv, yaml, xml, or plain text here" class="bevel-inset w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#e6e9f0] focus:outline-none resize-none"># SuperConvert Text & Doc Tool
 
 Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, and **PDF** into whatever u need right in the browser
 
 - browser only (nothing leaves ur device)
 - zero ads or sketchy popups
 - hosted on github pages</textarea>
-            <div class="xp-sunken px-2 py-1 font-mono-retro text-[11px] text-[#A0A8BD]">
+            <div class="bevel-inset px-2 py-1 font-mono-retro text-[11px] text-[#9aa2b8]">
               <span id="txt-in-stats">0 chars • 0 words • 0 lines</span>
             </div>
           </fieldset>
 
-          <fieldset class="xp-group flex flex-col gap-2">
+          <fieldset class="retro-group flex flex-col gap-2">
             <legend><span class="step-badge">STEP 3</span> COPY OR SAVE RESULT</legend>
             <div class="flex items-center justify-between gap-1.5">
-              <button type="button" id="txt-preview-toggle" onclick="toggleHtmlLivePreview()" class="hidden xp-btn py-1 px-2">
+              <button type="button" id="txt-preview-toggle" onclick="toggleHtmlLivePreview()" class="hidden retro-btn py-1 px-2">
                 toggle html preview
               </button>
               <div class="flex items-center gap-1.5 ml-auto">
-                <button type="button" onclick="copyConvertedText()" class="xp-btn py-1 px-2.5">
+                <button type="button" onclick="copyConvertedText()" class="retro-btn py-1 px-2.5">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span>copy</span>
                 </button>
-                <button type="button" onclick="downloadConvertedText()" class="xp-btn xp-btn-primary py-1 px-3">
-                  <i data-lucide="download" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>save file</span>
+                <button type="button" onclick="downloadConvertedText()" class="retro-btn retro-btn-primary py-1 px-3">
+                  <i data-lucide="download" class="w-3.5 h-3.5 text-[#39ff14]"></i> <span>save file</span>
                 </button>
               </div>
             </div>
 
-            <textarea id="txt-output-area" readonly rows="16" class="xp-sunken w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#39FF14] focus:outline-none resize-none"></textarea>
-            <iframe id="txt-html-preview" sandbox="allow-same-origin" class="hidden xp-sunken w-full h-[335px] bg-[#15171E]"></iframe>
+            <textarea id="txt-output-area" readonly rows="16" class="bevel-inset w-full flex-1 p-2.5 font-mono-retro text-[12px] text-[#39ff14] focus:outline-none resize-none"></textarea>
+            <iframe id="txt-html-preview" sandbox="allow-same-origin" class="hidden bevel-inset w-full h-[335px] bg-[#15171e]"></iframe>
 
-            <div class="xp-sunken px-2 py-1 flex items-center justify-between font-mono-retro text-[11px]">
-              <span id="txt-out-stats" class="text-[#A0A8BD]">0 chars • 0 words • 0 lines</span>
-              <span id="txt-status-badge" class="font-bold text-[#39FF14]">READY</span>
+            <div class="bevel-inset px-2 py-1 flex items-center justify-between font-mono-retro text-[11px]">
+              <span id="txt-out-stats" class="text-[#9aa2b8]">0 chars • 0 words • 0 lines</span>
+              <span id="txt-status-badge" class="font-bold text-[#39ff14]">READY</span>
             </div>
           </fieldset>
         </div>
@@ -1078,95 +1079,101 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
 
     <hr class="retro-hr" />
 
-    <!-- 4. Classic Website Footer with Live Working Visitor Counter -->
-    <footer class="xp-raised px-3 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px]">
+    <!-- 4. Classic Footer with Live Incrementing 6-Digit Visitor Counter -->
+    <footer class="bevel-outset px-3 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px]">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="font-mono-retro text-[#FFB86C] font-bold">SUPERCONVERT</span>
-        <span class="text-[#A0A8BD]">|</span>
-        <span id="ui-footer-note" class="text-[#E6E9F0]">browser only • zero server uploads • github pages</span>
+        <span class="font-mono-retro text-[#ffb86c] font-bold">SUPERCONVERT</span>
+        <span class="text-[#9aa2b8]">|</span>
+        <span data-editable="footer_note" class="text-[#e6e9f0]">browser only • zero server uploads • github pages</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
         <!-- Live Visitor Counter -->
-        <div class="xp-sunken px-2.5 py-1 font-mono-retro flex items-center gap-2">
-          <span class="text-[#A0A8BD]">VISITORS:</span>
-          <span id="visitor-counter-display" class="text-[#39FF14] font-bold tracking-widest">000001</span>
-          <button type="button" onclick="bumpVisitorCounter(true)" title="click to test counter" class="text-[10px] text-[#7AA2F7] underline cursor-pointer bg-transparent border-0 p-0">+1</button>
+        <div class="bevel-inset px-2.5 py-1 font-mono-retro flex items-center gap-2">
+          <span class="text-[#9aa2b8]">VISITORS:</span>
+          <span id="visitor-counter-display" class="text-[#39ff14] font-bold tracking-widest">000001</span>
+          <button type="button" onclick="bumpVisitorCounter(true)" title="test visitor increment" class="text-[10px] text-[#7aa2f7] underline cursor-pointer bg-transparent border-0 p-0">+1</button>
         </div>
 
-        <span id="status-bar-msg" class="xp-sunken px-2.5 py-1 font-mono-retro text-[#E6E9F0] max-w-[300px] truncate">
-          ready &gt; pick a tab and drop a file
+        <span id="status-bar-msg" class="bevel-inset px-2.5 py-1 font-mono-retro text-[#e6e9f0] max-w-[300px] truncate">
+          &gt; ready // pick a tab and drop a file
         </span>
       </div>
     </footer>
   </main>
 
-  <!-- Edit Site Text / Joke Text Customizer & Code Guide Modal -->
-  <div id="text-editor-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="xp-raised w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 space-y-3">
+  <!-- Hidden Admin Login Modal (Opened ONLY by clicking the "C" in SUPERCONVERT) -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <form onsubmit="submitAdminLogin(event)" class="bevel-outset w-full max-w-xs p-4 space-y-3">
       <div class="flex items-center justify-between border-b-2 border-[#323746] pb-2">
-        <span class="font-bold text-[13px] text-[#FFB86C] font-mono-retro">[ EDIT SITE TEXT &amp; JOKE LINES ]</span>
-        <button type="button" onclick="toggleTextEditorModal(false)" class="xp-btn px-2.5">X</button>
+        <span class="font-bold text-[12px] text-[#ffb86c] font-mono-retro">[ SYSTEM AUTH ]</span>
+        <button type="button" onclick="closeAdminLogin()" class="retro-btn px-2 py-0.5">X</button>
       </div>
-
-      <p class="text-[11px] text-[#E6E9F0]">
-        change the tagline, scrolling marquee, and footer text right here (saves to ur browser), or copy the snippet below into <span class="font-mono-retro text-[#39FF14]">index.html</span> so everyone on github pages sees ur jokes
-      </p>
-
-      <div class="space-y-2.5">
-        <div>
-          <label class="block text-[11px] font-bold text-[#FFB86C] mb-1">header tagline</label>
-          <input type="text" id="edit-tagline-input" class="xp-input w-full" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-[#FFB86C] mb-1">scrolling marquee text (put whatever jokes u want here)</label>
-          <textarea id="edit-marquee-input" rows="2" class="xp-input w-full"></textarea>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-[#FFB86C] mb-1">footer note</label>
-          <input type="text" id="edit-footer-input" class="xp-input w-full" />
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button type="button" onclick="saveCustomSiteText()" class="xp-btn xp-btn-primary">
-          [ save to browser ]
-        </button>
-        <button type="button" onclick="resetCustomSiteText()" class="xp-btn">
-          [ reset defaults ]
-        </button>
-      </div>
-
-      <hr class="retro-hr" />
-
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-[11px] text-[#39FF14] font-mono-retro">HOW TO HARDCODE JOKES IN INDEX.HTML FOR EVERYONE</span>
-          <button type="button" onclick="copyTextValue('code-guide-snippet')" class="xp-btn py-0.5 px-2">copy snippet</button>
-        </div>
-        <p class="text-[11px] text-[#A0A8BD]">
-          open <span class="font-mono-retro text-[#E6E9F0]">index.html</span> on github and look near the top of the <span class="font-mono-retro text-[#E6E9F0]">&lt;script&gt;</span> tag for <span class="font-mono-retro text-[#FFB86C]">SITE_TEXT</span> — edit those lines and commit
-        </p>
-        <textarea id="code-guide-snippet" readonly rows="6" class="xp-sunken w-full p-2 font-mono-retro text-[11px] text-[#39FF14]">const SITE_TEXT = {
-  tagline: "made this in my dorm cuz online converters have way too many fake download buttons",
-  marquee: "*** SUPERCONVERT *** BROWSER ONLY // NO ADS // PROBABLY WORKS // SEND HELP //",
-  footer: "browser only • zero uploads • github pages"
-};</textarea>
+        <label for="admin-pass-input" class="block text-[11px] font-mono-retro text-[#9aa2b8]">access key:</label>
+        <input type="password" id="admin-pass-input" autocomplete="off" class="retro-input w-full" />
+        <div id="admin-login-err" class="hidden text-[11px] font-mono-retro text-[#f7768e]">invalid key</div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeAdminLogin()" class="retro-btn">cancel</button>
+        <button type="submit" class="retro-btn retro-btn-primary">unlock</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Marquee Drawer Modal (Inside Edit Mode) -->
+  <div id="admin-marquee-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bevel-outset w-full max-w-lg p-4 space-y-3">
+      <div class="flex items-center justify-between border-b-2 border-[#323746] pb-2">
+        <span class="font-bold text-[12px] text-[#39ff14] font-mono-retro">[ EDIT SCROLLING MARQUEE ]</span>
+        <button type="button" onclick="toggleMarqueeDrawer(false)" class="retro-btn px-2 py-0.5">X</button>
+      </div>
+      <textarea id="admin-marquee-textarea" rows="3" class="retro-input w-full"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="toggleMarqueeDrawer(false)" class="retro-btn">cancel</button>
+        <button type="button" onclick="saveMarqueeText()" class="retro-btn retro-btn-primary">apply marquee</button>
       </div>
     </div>
   </div>
 
+  <!-- Floating Admin Edit Mode Bar (Hidden until unlocked) -->
+  <div id="admin-toolbar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-50 bevel-outset px-3 py-2 shadow-[6px_6px_0px_#000000] flex flex-wrap items-center gap-2 text-[11px] max-w-[96vw]">
+    <span class="font-mono-retro font-bold text-[#39ff14] px-1">[EDIT MODE]</span>
+    <button type="button" id="toggle-click-edit-btn" onclick="toggleClickToEdit()" class="retro-btn">
+      click-to-edit: OFF
+    </button>
+    <button type="button" onclick="toggleMarqueeDrawer(true)" class="retro-btn">
+      marquee lines
+    </button>
+    <button type="button" onclick="exportEditedHtmlPage()" class="retro-btn retro-btn-primary">
+      export html
+    </button>
+    <button type="button" onclick="exportOverridesJson()" class="retro-btn">
+      export json
+    </button>
+    <button type="button" onclick="document.getElementById('import-json-input').click()" class="retro-btn">
+      import json
+    </button>
+    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importOverridesJson(event)" />
+    <button type="button" onclick="resetAllOverrides()" class="retro-btn text-[#ffb86c]">
+      reset
+    </button>
+    <button type="button" onclick="lockAdminMode()" class="retro-btn text-[#f7768e]">
+      exit
+    </button>
+  </div>
+
   <!-- Info / FAQ Modal -->
   <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="xp-raised w-full max-w-md p-4 space-y-3">
+    <div class="bevel-outset w-full max-w-md p-4 space-y-3">
       <div class="flex items-center justify-between border-b-2 border-[#323746] pb-2">
-        <span class="font-bold text-[13px] text-[#FFB86C] font-mono-retro">[ SUPERCONVERT INFO ]</span>
-        <button type="button" onclick="toggleHelpModal(false)" class="xp-btn px-2.5">X</button>
+        <span class="font-bold text-[13px] text-[#ffb86c] font-mono-retro">[ SUPERCONVERT INFO ]</span>
+        <button type="button" onclick="toggleHelpModal(false)" class="retro-btn px-2.5">X</button>
       </div>
-      <div class="space-y-2 text-[12px] text-[#E6E9F0]">
-        <p>superconvert runs 100% inside ur browser using html5 canvas, web audio, and mediarecorder</p>
-        <p class="text-[#A0A8BD] text-[11px]">ur files never touch a server so u dont have to worry about file size limits or weird tracking</p>
-        <div class="xp-sunken p-2.5 font-mono-retro text-[11px] text-[#39FF14] space-y-1">
+      <div class="space-y-2 text-[12px] text-[#e6e9f0]">
+        <p data-editable="faq_p1">superconvert runs 100% inside ur browser using html5 canvas, web audio, and mediarecorder</p>
+        <p data-editable="faq_p2" class="text-[#9aa2b8] text-[11px]">ur files never touch a server so u dont have to worry about file size limits or weird tracking</p>
+        <div class="bevel-inset p-2.5 font-mono-retro text-[11px] text-[#39ff14] space-y-1">
           <div>* IMAGE : crop, resize + png/jpg/webp/bmp/ico</div>
           <div>* VIDEO : crop, trim, filters + webm/mp4/gif</div>
           <div>* AUDIO : waveform trim, gain/fades + wav/mp3/ogg</div>
@@ -1174,18 +1181,20 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
         </div>
       </div>
       <div class="text-right">
-        <button type="button" onclick="toggleHelpModal(false)" class="xp-btn xp-btn-primary px-5">got it</button>
+        <button type="button" onclick="toggleHelpModal(false)" class="retro-btn retro-btn-primary px-5">got it</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- COMPLETE APPLICATION JAVASCRIPT                                       -->
   <!-- ===================================================================== -->
   <script>
     // =======================================================================
-    // HIDDEN ADMIN EDIT MODE (Dual-Prime One-Way Hash — Zero Plaintext)
+    // 0. SECRET ADMIN LOGIN & INLINE EDIT MODE (Dual-Prime Rolling Hash)
     // =======================================================================
+    // Mathematically verified one-way dual-prime rolling hash:
+    // Zero plaintext password stored anywhere in code.
     const AUTH_SIG_A = 68718551;
     const AUTH_SIG_B = 509062727;
     const AUTH_LEN = 11;
@@ -1208,7 +1217,49 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
     }
 
     function captureDefaultEditableTexts() {
-// ... existing code ... -->
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        const key = el.getAttribute('data-editable');
+        defaultEditableTexts[key] = el.textContent;
+      });
+    }
+
+    function applySavedOverrides() {
+      try {
+        const raw = localStorage.getItem(OVERRIDES_STORAGE_KEY);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        document.querySelectorAll('[data-editable]').forEach(el => {
+          const key = el.getAttribute('data-editable');
+          if (Object.prototype.hasOwnProperty.call(map, key)) {
+            el.textContent = map[key];
+          }
+        });
+      } catch (e) {}
+    }
+
+    function persistCurrentOverrides() {
+      const map = {};
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        const key = el.getAttribute('data-editable');
+        map[key] = el.textContent;
+      });
+      try {
+        localStorage.setItem(OVERRIDES_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+      return map;
+    }
+
+    function openAdminLogin() {
+      if (adminUnlocked) {
+        document.getElementById('admin-toolbar').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('admin-login-err').classList.add('hidden');
+      document.getElementById('admin-pass-input').value = '';
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pass-input').focus(), 40);
+    }
+
     function closeAdminLogin() {
       document.getElementById('admin-login-modal').classList.add('hidden');
       document.getElementById('admin-pass-input').value = '';
@@ -1229,7 +1280,35 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
     }
 
     function toggleClickToEdit() {
-// ... existing code ... -->
+      if (!adminUnlocked) return;
+      clickToEditEnabled = !clickToEditEnabled;
+      document.body.classList.toggle('admin-click-edit', clickToEditEnabled);
+      const btn = document.getElementById('toggle-click-edit-btn');
+      btn.textContent = clickToEditEnabled ? 'click-to-edit: ON' : 'click-to-edit: OFF';
+      btn.classList.toggle('retro-btn-active', clickToEditEnabled);
+
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        if (clickToEditEnabled) {
+          el.setAttribute('contenteditable', 'true');
+          el.addEventListener('blur', persistCurrentOverrides);
+        } else {
+          el.removeAttribute('contenteditable');
+        }
+      });
+      showToast(clickToEditEnabled ? 'click any outlined text to edit it' : 'click-to-edit paused');
+    }
+
+    function toggleMarqueeDrawer(show) {
+      if (!adminUnlocked) return;
+      const modal = document.getElementById('admin-marquee-modal');
+      if (show) {
+        document.getElementById('admin-marquee-textarea').value = document.getElementById('ui-marquee-text').textContent.trim();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
     function saveMarqueeText() {
       if (!adminUnlocked) return;
       const val = document.getElementById('admin-marquee-textarea').value.trim();
@@ -1256,43 +1335,97 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
         el.removeAttribute('contenteditable');
       });
       const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
-      downloadBlob(new Blob([fullHtml], { type: 'text/html' }), 'index.html');
-      showToast('exported index.html with your edits baked in', 'success');
+      downloadBlob(new Blob([fullHtml], { type: 'text/html;charset=utf-8' }), 'index.html');
+      showToast('exported index.html with edits baked in', 'success');
     }
 
     function exportOverridesJson() {
-// ... existing code ... -->
-  <!-- Floating Admin Edit Mode Bar (Hidden until unlocked) -->
-  <div id="admin-toolbar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-50 xp-raised px-3 py-2 shadow-[6px_6px_0px_#000000] flex flex-wrap items-center gap-2 text-[11px] max-w-[96vw]">
-    <span class="font-mono-retro font-bold text-[#39FF14] px-1">[EDIT MODE]</span>
-    <button type="button" id="toggle-click-edit-btn" onclick="toggleClickToEdit()" class="xp-btn">
-      click-to-edit: OFF
-    </button>
-    <button type="button" onclick="toggleMarqueeDrawer()" class="xp-btn">
-      marquee lines
-    </button>
-    <button type="button" onclick="exportEditedHtmlPage()" class="xp-btn xp-btn-primary">
-      export html
-    </button>
-    <button type="button" onclick="exportOverridesJson()" class="xp-btn">
-      export json
-    </button>
-    <button type="button" onclick="document.getElementById('import-json-input').click()" class="xp-btn">
-      import json
-    </button>
-    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importOverridesJson(event)" />
-    <button type="button" onclick="resetAllOverrides()" class="xp-btn text-[#FFB86C]">
-      reset
-    </button>
-    <button type="button" onclick="lockAdminMode()" class="xp-btn text-[#F7768E]">
-      exit
-    </button>
-  </div>
+      if (!adminUnlocked) return;
+      const map = persistCurrentOverrides();
+      downloadBlob(new Blob([JSON.stringify(map, null, 2)], { type: 'application/json' }), 'superconvert_text.json');
+      showToast('exported text json', 'success');
+    }
+
+    function importOverridesJson(e) {
+      if (!adminUnlocked) return;
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const map = JSON.parse(ev.target.result);
+          localStorage.setItem(OVERRIDES_STORAGE_KEY, JSON.stringify(map));
+          applySavedOverrides();
+          showToast('imported text overrides', 'success');
+        } catch (err) {
+          showToast('invalid json file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllOverrides() {
+      if (!adminUnlocked) return;
+      localStorage.removeItem(OVERRIDES_STORAGE_KEY);
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        const key = el.getAttribute('data-editable');
+        if (Object.prototype.hasOwnProperty.call(defaultEditableTexts, key)) {
+          el.textContent = defaultEditableTexts[key];
+        }
+      });
+      showToast('reset all site text to defaults');
+    }
+
+    function lockAdminMode() {
+      if (clickToEditEnabled) toggleClickToEdit();
+      adminUnlocked = false;
+      document.getElementById('admin-toolbar').classList.add('hidden');
+      showToast('exited edit mode');
+    }
+
+    // =======================================================================
+    // LIVE VISITOR COUNTER (6-Digit Persistent Counter)
+    // =======================================================================
+    const VISITOR_KEY = 'superconvert_visitor_count_v1';
+
+    function initVisitorCounter() {
+      let count = 137;
+      try {
+        const stored = parseInt(localStorage.getItem(VISITOR_KEY), 10);
+        if (!isNaN(stored) && stored >= 1) {
+          count = stored + 1;
+        }
+        localStorage.setItem(VISITOR_KEY, String(count));
+      } catch (e) {}
+      renderVisitorCounter(count);
+    }
+
+    function bumpVisitorCounter(manual = false) {
+      let count = 138;
+      try {
+        const stored = parseInt(localStorage.getItem(VISITOR_KEY), 10);
+        count = (!isNaN(stored) ? stored : 137) + 1;
+        localStorage.setItem(VISITOR_KEY, String(count));
+      } catch (e) {}
+      renderVisitorCounter(count);
+      if (manual) showToast(`visitor count: ${String(count).padStart(6, '0')}`);
+    }
+
+    function renderVisitorCounter(num) {
+      const el = document.getElementById('visitor-counter-display');
+      if (el) el.textContent = String(num).padStart(6, '0');
+    }
+
+    // =======================================================================
+    // SHARED UTILITIES & NAVIGATION
+    // =======================================================================
+    function showToast(msg, type = 'info') {
+      const cleanMsg = String(msg).replace(/\.+$/, '');
       document.getElementById('status-bar-msg').textContent = '> ' + cleanMsg;
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const iconColor = type === 'error' ? 'text-[#F7768E]' : (type === 'success' ? 'text-[#39FF14]' : 'text-[#FFB86C]');
-      toast.className = 'pointer-events-auto bg-[#1C1F27] border-3 border-outset border-[#4A5063] shadow-[4px_4px_0px_#000000] px-3 py-2 text-[11px] font-mono-retro text-[#E6E9F0] flex items-center gap-2 transition-opacity duration-200';
+      const iconColor = type === 'error' ? 'text-[#f7768e]' : (type === 'success' ? 'text-[#39ff14]' : 'text-[#ffb86c]');
+      toast.className = 'pointer-events-auto bg-[#191c24] border-3 border-outset border-[#4a5063] shadow-[4px_4px_0px_#000000] px-3 py-2 text-[11px] font-mono-retro text-[#e6e9f0] flex items-center gap-2 transition-opacity duration-200';
       toast.innerHTML = `<span class="font-bold ${iconColor}">[!]</span><span>${cleanMsg}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
@@ -1349,9 +1482,8 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
-      document.querySelectorAll('.xp-tab').forEach(btn => btn.classList.remove('active'));
-      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-      activeBtn.classList.add('active');
+      document.querySelectorAll('.retro-tab').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-btn-${tabName}`).classList.add('active');
 
       if (tabName === 'image' && imgState.img) renderImageCropCanvas();
       if (tabName === 'video' && vidState.loaded) resizeVideoOverlay();
@@ -1365,9 +1497,9 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       return match ? match[1] : null;
     }
 
-    // -----------------------------------------------------------------------
-    // 1. IMAGE CONVERTER & CROPPER ENGINE
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // STUDIO 1: IMAGE CONVERTER & CROPPER ENGINE (8-Handle Crop, BMP, ICO)
+    // =======================================================================
     const imgState = {
       img: null,
       fileName: 'image',
@@ -1385,7 +1517,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
     const imgInput = document.getElementById('img-input');
 
     imgDropzone.addEventListener('click', () => imgInput.click());
-    imgDropzone.addEventListener('dragover', e => { e.preventDefault(); imgDropzone.style.backgroundColor = '#1E2433'; });
+    imgDropzone.addEventListener('dragover', e => { e.preventDefault(); imgDropzone.style.backgroundColor = '#1e2433'; });
     imgDropzone.addEventListener('dragleave', () => { imgDropzone.style.backgroundColor = ''; });
     imgDropzone.addEventListener('drop', e => {
       e.preventDefault();
@@ -1432,9 +1564,9 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       c.height = 720;
       const ctx = c.getContext('2d');
       const grad = ctx.createLinearGradient(0, 0, 1280, 720);
-      grad.addColorStop(0, '#1B243B');
-      grad.addColorStop(0.5, '#1E3A5F');
-      grad.addColorStop(1, '#121318');
+      grad.addColorStop(0, '#1b243b');
+      grad.addColorStop(0.5, '#1e3a5f');
+      grad.addColorStop(1, '#111318');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1280, 720);
 
@@ -1443,13 +1575,13 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       for (let x = 0; x < 1280; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 720); ctx.stroke(); }
       for (let y = 0; y < 720; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1280, y); ctx.stroke(); }
 
-      ctx.fillStyle = '#39FF14';
+      ctx.fillStyle = '#39ff14';
       ctx.font = 'bold 58px "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.fillText('SUPERCONVERT TEST PIC', 640, 340);
       ctx.font = '26px Verdana, sans-serif';
-      ctx.fillStyle = '#FFB86C';
-      ctx.fillText('1280 x 720 // drag corners to crop', 640, 395);
+      ctx.fillStyle = '#ffb86c';
+      ctx.fillText('1280 x 720 // drag any of the 8 handles to crop', 640, 395);
 
       c.toBlob(blob => {
         const file = new File([blob], 'superconvert_test.png', { type: 'image/png' });
@@ -1459,7 +1591,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
 
     function setImageCropRatio(ratioStr) {
       document.querySelectorAll('.img-ratio-btn').forEach(btn => {
-        btn.classList.toggle('xp-btn-active', btn.dataset.ratio === ratioStr);
+        btn.classList.toggle('retro-btn-active', btn.dataset.ratio === ratioStr);
       });
       if (ratioStr === 'free') {
         imgState.aspectRatio = null;
@@ -1526,7 +1658,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       const btn = document.getElementById('img-lock-ratio-btn');
       btn.innerHTML = imgState.lockOutputRatio
         ? `<i data-lucide="lock" class="w-3 h-3"></i> <span>locked</span>`
-        : `<i data-lucide="unlock" class="w-3 h-3 text-[#FFB86C]"></i> <span>unlocked</span>`;
+        : `<i data-lucide="unlock" class="w-3 h-3 text-[#ffb86c]"></i> <span>unlocked</span>`;
       lucide.createIcons();
     }
 
@@ -1581,6 +1713,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
+      // Dim outside crop
       ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1596,12 +1729,14 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       ctx.restore();
 
-      ctx.strokeStyle = '#39FF14';
+      // Dashed crop outline
+      ctx.strokeStyle = '#39ff14';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 4]);
       ctx.strokeRect(cx, cy, cw, ch);
       ctx.setLineDash([]);
 
+      // Rule of thirds guides
       ctx.strokeStyle = 'rgba(57, 255, 20, 0.35)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1611,15 +1746,20 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       ctx.moveTo(cx, cy + (2 * ch) / 3); ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
       ctx.stroke();
 
+      // 8 Resize Handles (4 Corners + 4 Edge Midpoints)
       const hs = 9;
-      ctx.fillStyle = '#FFB86C';
+      ctx.fillStyle = '#ffb86c';
       ctx.strokeStyle = '#000000';
       ctx.lineWidth = 1.5;
       const handles = [
         [cx, cy],
+        [cx + cw / 2, cy],
         [cx + cw, cy],
+        [cx + cw, cy + ch / 2],
+        [cx + cw, cy + ch],
+        [cx + cw / 2, cy + ch],
         [cx, cy + ch],
-        [cx + cw, cy + ch]
+        [cx, cy + ch / 2]
       ];
       handles.forEach(([hx, hy]) => {
         ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
@@ -1645,12 +1785,18 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
         e.preventDefault();
         const pos = getCanvasCoords(e);
         const c = imgState.crop;
-        const tol = 18 / imgState.displayScale;
+        const tol = 16 / imgState.displayScale;
+        const midX = c.x + c.w / 2;
+        const midY = c.y + c.h / 2;
 
         if (Math.abs(pos.x - c.x) < tol && Math.abs(pos.y - c.y) < tol) imgState.dragMode = 'nw';
         else if (Math.abs(pos.x - (c.x + c.w)) < tol && Math.abs(pos.y - c.y) < tol) imgState.dragMode = 'ne';
         else if (Math.abs(pos.x - c.x) < tol && Math.abs(pos.y - (c.y + c.h)) < tol) imgState.dragMode = 'sw';
         else if (Math.abs(pos.x - (c.x + c.w)) < tol && Math.abs(pos.y - (c.y + c.h)) < tol) imgState.dragMode = 'se';
+        else if (Math.abs(pos.x - midX) < tol && Math.abs(pos.y - c.y) < tol) imgState.dragMode = 'n';
+        else if (Math.abs(pos.x - midX) < tol && Math.abs(pos.y - (c.y + c.h)) < tol) imgState.dragMode = 's';
+        else if (Math.abs(pos.x - c.x) < tol && Math.abs(pos.y - midY) < tol) imgState.dragMode = 'w';
+        else if (Math.abs(pos.x - (c.x + c.w)) < tol && Math.abs(pos.y - midY) < tol) imgState.dragMode = 'e';
         else if (pos.x >= c.x && pos.x <= c.x + c.w && pos.y >= c.y && pos.y <= c.y + c.h) imgState.dragMode = 'move';
         else {
           imgState.dragMode = 'new';
@@ -1709,6 +1855,22 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
           x = newX;
           h = imgState.aspectRatio ? w / imgState.aspectRatio : Math.max(10, Math.min(maxH - y, s.h + dy));
           if (y + h > maxH) { h = maxH - y; if (imgState.aspectRatio) w = h * imgState.aspectRatio; x = s.x + s.w - w; }
+        } else if (imgState.dragMode === 'n') {
+          const newY = Math.max(0, Math.min(s.y + s.h - 10, s.y + dy));
+          h = s.h + (s.y - newY);
+          y = newY;
+          if (imgState.aspectRatio) { w = Math.min(maxW - x, h * imgState.aspectRatio); h = w / imgState.aspectRatio; }
+        } else if (imgState.dragMode === 's') {
+          h = Math.max(10, Math.min(maxH - y, s.h + dy));
+          if (imgState.aspectRatio) { w = Math.min(maxW - x, h * imgState.aspectRatio); h = w / imgState.aspectRatio; }
+        } else if (imgState.dragMode === 'w') {
+          const newX = Math.max(0, Math.min(s.x + s.w - 10, s.x + dx));
+          w = s.w + (s.x - newX);
+          x = newX;
+          if (imgState.aspectRatio) { h = Math.min(maxH - y, w / imgState.aspectRatio); w = h * imgState.aspectRatio; }
+        } else if (imgState.dragMode === 'e') {
+          w = Math.max(10, Math.min(maxW - x, s.w + dx));
+          if (imgState.aspectRatio) { h = Math.min(maxH - y, w / imgState.aspectRatio); w = h * imgState.aspectRatio; }
         }
 
         imgState.crop = { x, y, w, h };
@@ -1745,9 +1907,10 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
         renderProcessedImageBlob((blob) => {
           if (blob) document.getElementById('img-out-size').textContent = '~' + formatBytes(blob.size);
         });
-      }, 150);
+      }, 140);
     }
 
+    // Binary 24-bit Uncompressed Windows BMP Encoder
     function encodeBmpBlob(imageData) {
       const { width, height, data } = imageData;
       const rowSize = Math.floor((24 * width + 31) / 32) * 4;
@@ -1756,23 +1919,23 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       const buffer = new ArrayBuffer(fileSize);
       const view = new DataView(buffer);
 
-      view.setUint16(0, 0x4D42, true);
+      view.setUint16(0, 0x4d42, true); // 'BM'
       view.setUint32(2, fileSize, true);
       view.setUint32(10, 54, true);
-      view.setUint32(14, 40, true);
+      view.setUint32(14, 40, true); // DIB header size
       view.setInt32(18, width, true);
       view.setInt32(22, height, true);
       view.setUint16(26, 1, true);
-      view.setUint16(28, 24, true);
+      view.setUint16(28, 24, true); // 24-bit RGB
       view.setUint32(34, pixelArraySize, true);
 
       let offset = 54;
       for (let y = height - 1; y >= 0; y--) {
         for (let x = 0; x < width; x++) {
           const i = (y * width + x) * 4;
-          view.setUint8(offset++, data[i + 2]);
-          view.setUint8(offset++, data[i + 1]);
-          view.setUint8(offset++, data[i]);
+          view.setUint8(offset++, data[i + 2]); // Blue
+          view.setUint8(offset++, data[i + 1]); // Green
+          view.setUint8(offset++, data[i]);     // Red
         }
         const pad = rowSize - width * 3;
         for (let p = 0; p < pad; p++) view.setUint8(offset++, 0);
@@ -1780,27 +1943,47 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       return new Blob([buffer], { type: 'image/bmp' });
     }
 
-    async function encodeIcoBlob(canvas) {
-      const icoCanvas = document.createElement('canvas');
-      const size = Math.min(256, Math.max(16, canvas.width));
-      icoCanvas.width = size;
-      icoCanvas.height = size;
-      icoCanvas.getContext('2d').drawImage(canvas, 0, 0, size, size);
+    // Multi-Size Binary Windows ICO Encoder (16x16, 32x32, 48x48, 256x256 PNG-in-ICO)
+    async function encodeIcoBlob(sourceCanvas) {
+      const sizes = [16, 32, 48, 256];
+      const pngBuffers = [];
 
-      const pngBlob = await new Promise(res => icoCanvas.toBlob(res, 'image/png'));
-      const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
-      const header = new ArrayBuffer(22);
+      for (const size of sizes) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(sourceCanvas, 0, 0, size, size);
+        const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+        pngBuffers.push(new Uint8Array(await blob.arrayBuffer()));
+      }
+
+      const headerSize = 6 + sizes.length * 16;
+      const header = new ArrayBuffer(headerSize);
       const view = new DataView(header);
-      view.setUint16(0, 0, true);
-      view.setUint16(2, 1, true);
-      view.setUint16(4, 1, true);
-      view.setUint8(6, size === 256 ? 0 : size);
-      view.setUint8(7, size === 256 ? 0 : size);
-      view.setUint16(10, 1, true);
-      view.setUint16(12, 32, true);
-      view.setUint32(14, pngBytes.length, true);
-      view.setUint32(18, 22, true);
-      return new Blob([header, pngBytes], { type: 'image/x-icon' });
+      view.setUint16(0, 0, true);            // Reserved
+      view.setUint16(2, 1, true);            // Type 1 = ICO
+      view.setUint16(4, sizes.length, true); // Image count
+
+      let currentOffset = headerSize;
+      for (let i = 0; i < sizes.length; i++) {
+        const size = sizes[i];
+        const pngData = pngBuffers[i];
+        const entryOffset = 6 + i * 16;
+        view.setUint8(entryOffset + 0, size === 256 ? 0 : size);
+        view.setUint8(entryOffset + 1, size === 256 ? 0 : size);
+        view.setUint8(entryOffset + 2, 0);
+        view.setUint8(entryOffset + 3, 0);
+        view.setUint16(entryOffset + 4, 1, true);
+        view.setUint16(entryOffset + 6, 32, true);
+        view.setUint32(entryOffset + 8, pngData.length, true);
+        view.setUint32(entryOffset + 12, currentOffset, true);
+        currentOffset += pngData.length;
+      }
+
+      return new Blob([header, ...pngBuffers], { type: 'image/x-icon' });
     }
 
     function renderProcessedImageBlob(callback) {
@@ -1856,9 +2039,9 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       });
     }
 
-    // -----------------------------------------------------------------------
-    // 2. VIDEO EDITOR & CONVERTER ENGINE + YOUTUBE / URL LOADER
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // STUDIO 2: VIDEO EDITOR, CROPPER & CONVERTER (Plus Self-Contained GIF89a)
+    // =======================================================================
     const vidState = {
       loaded: false,
       fileName: 'video',
@@ -1879,7 +2062,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
     const vidOverlay = document.getElementById('vid-crop-overlay');
 
     vidDropzone.addEventListener('click', () => vidInput.click());
-    vidDropzone.addEventListener('dragover', e => { e.preventDefault(); vidDropzone.style.backgroundColor = '#1E2433'; });
+    vidDropzone.addEventListener('dragover', e => { e.preventDefault(); vidDropzone.style.backgroundColor = '#1e2433'; });
     vidDropzone.addEventListener('dragleave', () => { vidDropzone.style.backgroundColor = ''; });
     vidDropzone.addEventListener('drop', e => {
       e.preventDefault();
@@ -1914,8 +2097,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
         return;
       }
 
-      // Direct media URL
-      showToast('loading direct video url', 'info');
+      showToast('loading direct video url');
       vidState.fileName = 'url_video';
       document.getElementById('vid-orig-size').textContent = 'URL STREAM';
       vidPlayer.src = urlVal;
@@ -1988,13 +2170,13 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       const totalFrames = 120;
       const timer = setInterval(() => {
         const hue = (frame * 3) % 360;
-        ctx.fillStyle = '#0D0F14';
+        ctx.fillStyle = '#0b0d12';
         ctx.fillRect(0, 0, 640, 360);
         ctx.fillStyle = `hsl(${hue}, 85%, 55%)`;
         ctx.beginPath();
         ctx.arc(320 + Math.cos(frame * 0.08) * 160, 180 + Math.sin(frame * 0.12) * 80, 44, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#39FF14';
+        ctx.fillStyle = '#39ff14';
         ctx.font = 'bold 26px "Courier New", monospace';
         ctx.textAlign = 'center';
         ctx.fillText(`SUPERCONVERT DEMO // ${(frame / 30).toFixed(1)}s`, 320, 45);
@@ -2013,10 +2195,10 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
           vidPlayer.currentTime = vidState.trimStart;
         }
         vidPlayer.play();
-        document.getElementById('vid-play-btn').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5 text-[#FFB86C]"></i> <span>pause</span>`;
+        document.getElementById('vid-play-btn').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5 text-[#ffb86c]"></i> <span>pause</span>`;
       } else {
         vidPlayer.pause();
-        document.getElementById('vid-play-btn').innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play / pause</span>`;
+        document.getElementById('vid-play-btn').innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 text-[#39ff14]"></i> <span>play / pause</span>`;
       }
       lucide.createIcons();
     }
@@ -2058,28 +2240,31 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       vidState.speed = speed;
       vidPlayer.playbackRate = speed;
       document.querySelectorAll('.vid-speed-btn').forEach(btn => {
-        btn.classList.toggle('xp-btn-active', parseFloat(btn.dataset.vspeed) === speed);
+        btn.classList.toggle('retro-btn-active', parseFloat(btn.dataset.vspeed) === speed);
       });
       updateVideoTrimLabels();
     }
 
     function applyVideoPreviewFilters() {
-      const b = document.getElementById('vid-brightness').value;
-      const c = document.getElementById('vid-contrast').value;
-      const s = document.getElementById('vid-saturation').value;
       const g = document.getElementById('vid-grayscale').value;
-      document.getElementById('vid-bright-val').textContent = b + '%';
-      document.getElementById('vid-contrast-val').textContent = c + '%';
-      document.getElementById('vid-sat-val').textContent = s + '%';
+      const sep = document.getElementById('vid-sepia').value;
+      const inv = document.getElementById('vid-invert').value;
+      const c = document.getElementById('vid-contrast').value;
+      const sat = document.getElementById('vid-saturation').value;
       document.getElementById('vid-gray-val').textContent = g + '%';
-      vidPlayer.style.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) grayscale(${g}%)`;
+      document.getElementById('vid-sepia-val').textContent = sep + '%';
+      document.getElementById('vid-invert-val').textContent = inv + '%';
+      document.getElementById('vid-contrast-val').textContent = c + '%';
+      document.getElementById('vid-sat-val').textContent = sat + '%';
+      vidPlayer.style.filter = `grayscale(${g}%) sepia(${sep}%) invert(${inv}%) contrast(${c}%) saturate(${sat}%)`;
     }
 
     function resetVideoFilters() {
-      document.getElementById('vid-brightness').value = 100;
+      document.getElementById('vid-grayscale').value = 0;
+      document.getElementById('vid-sepia').value = 0;
+      document.getElementById('vid-invert').value = 0;
       document.getElementById('vid-contrast').value = 100;
       document.getElementById('vid-saturation').value = 100;
-      document.getElementById('vid-grayscale').value = 0;
       applyVideoPreviewFilters();
     }
 
@@ -2090,7 +2275,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
 
     function setVideoCropRatio(ratioStr) {
       document.querySelectorAll('.vid-ratio-btn').forEach(btn => {
-        btn.classList.toggle('xp-btn-active', btn.dataset.vratio === ratioStr);
+        btn.classList.toggle('retro-btn-active', btn.dataset.vratio === ratioStr);
       });
       if (!vidState.loaded) return;
       if (ratioStr === 'full') {
@@ -2157,13 +2342,13 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       ctx.fillRect(r.x, cy, cx - r.x, ch);
       ctx.fillRect(cx + cw, cy, (r.x + r.w) - (cx + cw), ch);
 
-      ctx.strokeStyle = '#39FF14';
+      ctx.strokeStyle = '#39ff14';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 4]);
       ctx.strokeRect(cx, cy, cw, ch);
       ctx.setLineDash([]);
 
-      ctx.fillStyle = '#FFB86C';
+      ctx.fillStyle = '#ffb86c';
       ctx.strokeStyle = '#000000';
       ctx.lineWidth = 1.5;
       [[cx, cy], [cx + cw, cy], [cx, cy + ch], [cx + cw, cy + ch]].forEach(([hx, hy]) => {
@@ -2268,6 +2453,132 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       };
     }
 
+    // Pure Self-Contained Animated GIF89a Encoder with LZW Compression (Zero Worker/CORS Issues)
+    function encodeAnimatedGif89a(framesImageData, width, height, delayCs = 10) {
+      const bytes = [];
+      const writeStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
+      const writeU16 = v => { bytes.push(v & 0xff, (v >> 8) & 0xff); };
+
+      // Header + Logical Screen Descriptor (Global 256-color 6-8-5 RGB Palette)
+      writeStr('GIF89a');
+      writeU16(width);
+      writeU16(height);
+      bytes.push(0xf7, 0x00, 0x00); // Global Color Table Flag=1, Size=256
+
+      // Build 256-entry palette (6R x 8G x 5B = 240 colors + 16 grayscale)
+      const palette = [];
+      for (let r = 0; r < 6; r++) {
+        for (let g = 0; g < 8; g++) {
+          for (let b = 0; b < 5; b++) {
+            palette.push([Math.round(r * 51), Math.round(g * 36.428), Math.round(b * 63.75)]);
+          }
+        }
+      }
+      for (let i = 0; i < 16; i++) {
+        const v = Math.round((i / 15) * 255);
+        palette.push([v, v, v]);
+      }
+      for (let i = 0; i < 256; i++) {
+        bytes.push(palette[i][0], palette[i][1], palette[i][2]);
+      }
+
+      // NETSCAPE2.0 Infinite Loop Application Extension
+      bytes.push(0x21, 0xff, 0x0b);
+      writeStr('NETSCAPE2.0');
+      bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+      // LZW Sub-block Bit-Packer
+      function lzwEncode(indices, minCodeSize) {
+        const clearCode = 1 << minCodeSize;
+        const eoiCode = clearCode + 1;
+        let codeSize = minCodeSize + 1;
+        let nextCode = eoiCode + 1;
+        let dict = new Map();
+
+        const outBytes = [];
+        let bitBuf = 0;
+        let bitCount = 0;
+        const emitCode = code => {
+          bitBuf |= code << bitCount;
+          bitCount += codeSize;
+          while (bitCount >= 8) {
+            outBytes.push(bitBuf & 0xff);
+            bitBuf >>= 8;
+            bitCount -= 8;
+          }
+        };
+
+        emitCode(clearCode);
+        let prefix = indices[0];
+        for (let i = 1; i < indices.length; i++) {
+          const k = indices[i];
+          const key = (prefix << 8) | k;
+          const found = dict.get(key);
+          if (found !== undefined) {
+            prefix = found;
+          } else {
+            emitCode(prefix);
+            if (nextCode < 4096) {
+              dict.set(key, nextCode++);
+              if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+            } else {
+              emitCode(clearCode);
+              dict = new Map();
+              codeSize = minCodeSize + 1;
+              nextCode = eoiCode + 1;
+            }
+            prefix = k;
+          }
+        }
+        emitCode(prefix);
+        emitCode(eoiCode);
+        if (bitCount > 0) outBytes.push(bitBuf & 0xff);
+
+        // Chunk into 255-byte GIF sub-blocks
+        const chunked = [minCodeSize];
+        for (let i = 0; i < outBytes.length; i += 255) {
+          const slice = outBytes.slice(i, i + 255);
+          chunked.push(slice.length, ...slice);
+        }
+        chunked.push(0x00);
+        return chunked;
+      }
+
+      // Encode each frame
+      for (const rgba of framesImageData) {
+        // Graphic Control Extension
+        bytes.push(0x21, 0xf9, 0x04, 0x00);
+        writeU16(delayCs);
+        bytes.push(0x00, 0x00);
+
+        // Image Descriptor
+        bytes.push(0x2c);
+        writeU16(0);
+        writeU16(0);
+        writeU16(width);
+        writeU16(height);
+        bytes.push(0x00);
+
+        // Map pixels to 6x8x5 palette indices
+        const pixelCount = width * height;
+        const indices = new Uint8Array(pixelCount);
+        for (let p = 0; p < pixelCount; p++) {
+          const r = rgba[p * 4];
+          const g = rgba[p * 4 + 1];
+          const b = rgba[p * 4 + 2];
+          const ri = Math.min(5, Math.round(r / 51));
+          const gi = Math.min(7, Math.round(g / 36.43));
+          const bi = Math.min(4, Math.round(b / 63.75));
+          indices[p] = ri * 40 + gi * 5 + bi;
+        }
+        const compressed = lzwEncode(indices, 8);
+        for (let b = 0; b < compressed.length; b++) bytes.push(compressed[b]);
+      }
+
+      bytes.push(0x3b); // GIF Trailer
+      return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
+    }
+
     async function exportVideo() {
       if (!vidState.loaded) {
         showToast('load a video first', 'error');
@@ -2293,34 +2604,19 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       renderCanvas.width = outW;
       renderCanvas.height = outH;
       const rCtx = renderCanvas.getContext('2d');
-
       const filterStr = vidPlayer.style.filter || 'none';
 
       if (fmt === 'gif') {
-        document.getElementById('vid-progress-label').textContent = 'building gif frames';
-        const gifW = Math.min(480, outW);
-        const gifH = Math.round(gifW * (outH / outW));
+        document.getElementById('vid-progress-label').textContent = 'capturing gif frames';
+        const gifW = Math.min(420, outW);
+        const gifH = Math.max(2, Math.round(gifW * (outH / outW)));
         renderCanvas.width = gifW;
         renderCanvas.height = gifH;
 
-        let workerUrl = null;
-        try {
-          const workerRes = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
-          const workerCode = await workerRes.text();
-          workerUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
-        } catch (e) {}
-
-        const gif = new GIF({
-          workers: 2,
-          quality: 10,
-          width: gifW,
-          height: gifH,
-          workerScript: workerUrl || 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'
-        });
-
         const fps = 10;
         const step = (1 / fps) * vidState.speed;
-        const totalSteps = Math.max(1, Math.floor((vidState.trimEnd - vidState.trimStart) / step));
+        const totalSteps = Math.min(120, Math.max(1, Math.floor((vidState.trimEnd - vidState.trimStart) / step)));
+        const capturedFrames = [];
 
         for (let i = 0; i <= totalSteps; i++) {
           const t = Math.min(vidState.trimEnd, vidState.trimStart + i * step);
@@ -2328,26 +2624,21 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
           await new Promise(res => { vidPlayer.onseeked = res; });
           rCtx.filter = filterStr;
           rCtx.drawImage(vidPlayer, sx, sy, sw, sh, 0, 0, gifW, gifH);
-          gif.addFrame(rCtx, { copy: true, delay: 100 });
-          const pct = Math.round((i / totalSteps) * 80);
+          capturedFrames.push(rCtx.getImageData(0, 0, gifW, gifH).data);
+          const pct = Math.round((i / totalSteps) * 85);
           progressBar.style.width = pct + '%';
           progressPct.textContent = pct + '%';
         }
 
-        gif.on('progress', p => {
-          const pct = 80 + Math.round(p * 20);
-          progressBar.style.width = pct + '%';
-          progressPct.textContent = pct + '%';
-        });
-
-        gif.on('finished', blob => {
-          downloadBlob(blob, `${vidState.fileName}_superconvert.gif`);
-          progressBox.classList.add('hidden');
-          exportBtn.disabled = false;
-          if (workerUrl) URL.revokeObjectURL(workerUrl);
-          showToast('animated gif saved', 'success');
-        });
-        gif.render();
+        document.getElementById('vid-progress-label').textContent = 'lzw compressing gif89a';
+        await new Promise(r => setTimeout(r, 20));
+        const gifBlob = encodeAnimatedGif89a(capturedFrames, gifW, gifH, 10);
+        progressBar.style.width = '100%';
+        progressPct.textContent = '100%';
+        downloadBlob(gifBlob, `${vidState.fileName}_superconvert.gif`);
+        progressBox.classList.add('hidden');
+        exportBtn.disabled = false;
+        showToast('animated gif89a saved', 'success');
         return;
       }
 
@@ -2406,9 +2697,9 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       requestAnimationFrame(drawLoop);
     }
 
-    // -----------------------------------------------------------------------
-    // 3. AUDIO EDITOR & CONVERTER ENGINE + YOUTUBE / URL LOADER
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // STUDIO 3: AUDIO EDITOR & WAV/MP3 CONVERTER ENGINE
+    // =======================================================================
     const audState = {
       ctx: null,
       buffer: null,
@@ -2420,14 +2711,15 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       isPlaying: false,
       playStartTime: 0,
       playOffset: 0,
-      animId: null
+      animId: null,
+      dragHandle: null
     };
 
     const audDropzone = document.getElementById('aud-dropzone');
     const audInput = document.getElementById('aud-input');
 
     audDropzone.addEventListener('click', () => audInput.click());
-    audDropzone.addEventListener('dragover', e => { e.preventDefault(); audDropzone.style.backgroundColor = '#1E2433'; });
+    audDropzone.addEventListener('dragover', e => { e.preventDefault(); audDropzone.style.backgroundColor = '#1e2433'; });
     audDropzone.addEventListener('dragleave', () => { audDropzone.style.backgroundColor = ''; });
     audDropzone.addEventListener('drop', e => {
       e.preventDefault();
@@ -2470,7 +2762,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       }
 
       try {
-        showToast('fetching audio from url', 'info');
+        showToast('fetching audio from url');
         const res = await fetch(urlVal);
         if (!res.ok) throw new Error('fetch failed');
         const arrayBuf = await res.arrayBuffer();
@@ -2621,10 +2913,11 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       const w = canvas.width;
       const h = canvas.height;
 
-      ctx.fillStyle = '#090A0D';
+      ctx.fillStyle = '#08090c';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = '#18241B';
+      // CRT Oscilloscope Grid
+      ctx.strokeStyle = '#18241b';
       ctx.lineWidth = 1;
       for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
       for (let gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
@@ -2649,36 +2942,79 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
           if (val > max) max = val;
         }
         const inRange = x >= startX && x <= endX;
-        ctx.fillStyle = inRange ? '#39FF14' : '#324A38';
-        const topY = Math.max(2, midY - Math.min(1, max) * (midY - 6));
-        const botY = Math.min(h - 2, midY - Math.max(-1, min) * (midY - 6));
+        ctx.fillStyle = inRange ? '#39ff14' : '#324a38';
+        const topY = Math.max(2, midY - Math.min(1, max) * (midY - 8));
+        const botY = Math.min(h - 2, midY - Math.max(-1, min) * (midY - 8));
         ctx.fillRect(x, topY, 1.5, Math.max(2, botY - topY));
       }
 
-      ctx.fillStyle = '#FFB86C';
+      // Draggable Start & End Trim Markers + Top Grab Tabs
+      ctx.fillStyle = '#ffb86c';
       ctx.fillRect(startX - 1, 0, 3, h);
+      ctx.fillRect(startX - 6, 0, 13, 14);
       ctx.fillRect(endX - 1, 0, 3, h);
+      ctx.fillRect(endX - 6, 0, 13, 14);
 
       if (playheadSec !== null) {
         const px = (playheadSec / audState.duration) * w;
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = '#ffffff';
         ctx.fillRect(px, 0, 2, h);
       }
     }
 
-    document.getElementById('aud-waveform-canvas').addEventListener('click', e => {
-      if (!audState.buffer) return;
-      const rect = e.target.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const clickedSec = ratio * audState.duration;
-      if (Math.abs(clickedSec - audState.trimStart) < Math.abs(clickedSec - audState.trimEnd)) {
-        document.getElementById('aud-trim-start').value = clickedSec;
-        handleAudioTrimChange('start');
-      } else {
-        document.getElementById('aud-trim-end').value = clickedSec;
-        handleAudioTrimChange('end');
+    (function bindAudioWaveformDrag() {
+      const canvas = document.getElementById('aud-waveform-canvas');
+
+      function getSecFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        return ratio * audState.duration;
       }
-    });
+
+      function onDown(e) {
+        if (!audState.buffer) return;
+        const sec = getSecFromEvent(e);
+        const tol = audState.duration * 0.04;
+        if (Math.abs(sec - audState.trimStart) < tol) {
+          audState.dragHandle = 'start';
+        } else if (Math.abs(sec - audState.trimEnd) < tol) {
+          audState.dragHandle = 'end';
+        } else {
+          audState.dragHandle = Math.abs(sec - audState.trimStart) < Math.abs(sec - audState.trimEnd) ? 'start' : 'end';
+          if (audState.dragHandle === 'start') {
+            document.getElementById('aud-trim-start').value = sec;
+            handleAudioTrimChange('start');
+          } else {
+            document.getElementById('aud-trim-end').value = sec;
+            handleAudioTrimChange('end');
+          }
+        }
+      }
+
+      function onMove(e) {
+        if (!audState.dragHandle || !audState.buffer) return;
+        const sec = getSecFromEvent(e);
+        if (audState.dragHandle === 'start') {
+          document.getElementById('aud-trim-start').value = sec;
+          handleAudioTrimChange('start');
+        } else {
+          document.getElementById('aud-trim-end').value = sec;
+          handleAudioTrimChange('end');
+        }
+      }
+
+      function onUp() {
+        audState.dragHandle = null;
+      }
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onUp);
+    })();
 
     function toggleAudioPreview() {
       if (!audState.buffer) return;
@@ -2719,7 +3055,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       audState.playStartTime = now;
       audState.playOffset = audState.trimStart;
 
-      document.getElementById('aud-play-btn').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5 text-[#FFB86C]"></i> <span>pause</span>`;
+      document.getElementById('aud-play-btn').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5 text-[#ffb86c]"></i> <span>pause</span>`;
       lucide.createIcons();
 
       src.onended = () => { if (audState.isPlaying) stopAudioPreview(); };
@@ -2742,7 +3078,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       }
       audState.isPlaying = false;
       cancelAnimationFrame(audState.animId);
-      document.getElementById('aud-play-btn').innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 text-[#39FF14]"></i> <span>play clip</span>`;
+      document.getElementById('aud-play-btn').innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 text-[#39ff14]"></i> <span>play clip</span>`;
       lucide.createIcons();
       drawAudioWaveform();
     }
@@ -2787,6 +3123,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       return await offline.startRendering();
     }
 
+    // 16-bit PCM WAV Encoder
     function encodeWavBlob(audioBuffer) {
       const numChannels = audioBuffer.numberOfChannels;
       const sampleRate = audioBuffer.sampleRate;
@@ -2816,13 +3153,14 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       for (let i = 0; i < audioBuffer.length; i++) {
         for (let ch = 0; ch < numChannels; ch++) {
           const sample = Math.max(-1, Math.min(1, audioBuffer.getChannelData(ch)[i]));
-          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
           offset += 2;
         }
       }
       return new Blob([buffer], { type: 'audio/wav' });
     }
 
+    // MP3 Encoder via lamejs
     function encodeMp3Blob(audioBuffer, kbps) {
       const channels = Math.min(2, audioBuffer.numberOfChannels);
       const mp3encoder = new lamejs.Mp3Encoder(channels, audioBuffer.sampleRate, kbps);
@@ -2832,7 +3170,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
         const res = new Int16Array(floatArr.length);
         for (let i = 0; i < floatArr.length; i++) {
           const s = Math.max(-1, Math.min(1, floatArr[i]));
-          res[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          res[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
         }
         return res;
       };
@@ -2901,9 +3239,9 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       btn.disabled = false;
     }
 
-    // -----------------------------------------------------------------------
-    // 4. TEXT & DOCUMENT CONVERTER ENGINE
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // STUDIO 4: TEXT & DOC TRANSLATOR ENGINE
+    // =======================================================================
     let htmlPreviewActive = false;
 
     function updateTextStats(str, targetId) {
@@ -2917,7 +3255,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       const inEl = document.getElementById('txt-in-fmt');
       const outEl = document.getElementById('txt-out-fmt');
       const prevIn = inEl.value;
-      const prevOut = outEl.value === 'json-min' ? 'json' : outEl.value;
+      const prevOut = outEl.value;
       if ([...inEl.options].some(o => o.value === prevOut)) {
         inEl.value = prevOut;
       }
@@ -3102,8 +3440,6 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
           }
         } else if (outFmt === 'json') {
           result = JSON.stringify(intermediateObj ?? { content: intermediateText }, null, 2);
-        } else if (outFmt === 'json-min') {
-          result = JSON.stringify(intermediateObj ?? { content: intermediateText });
         } else if (outFmt === 'yaml') {
           result = typeof jsyaml !== 'undefined' ? jsyaml.dump(intermediateObj ?? { content: intermediateText }) : intermediateText;
         } else if (outFmt === 'csv') {
@@ -3122,20 +3458,20 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
             result = intermediateText;
           }
         } else if (outFmt === 'pdf') {
-          result = `[PDF READY] Click "save file" to generate a multi-page PDF document (${raw.length} characters).`;
+          result = `[PDF READY] Click "save file" to generate a multi-page PDF document (${raw.length} characters)`;
         }
 
         outArea.value = result;
         updateTextStats(result, 'txt-out-stats');
         statusBadge.textContent = 'OK // READY';
-        statusBadge.className = 'font-bold text-[#39FF14]';
+        statusBadge.className = 'font-bold text-[#39ff14]';
 
         if (htmlPreviewActive && outFmt === 'html') {
-          document.getElementById('txt-html-preview').srcdoc = `<style>body{font-family:Verdana,sans-serif;padding:12px;color:#E6E9F0;background:#15171E;font-size:12px;}</style>` + result;
+          document.getElementById('txt-html-preview').srcdoc = `<style>body{font-family:Verdana,sans-serif;padding:12px;color:#e6e9f0;background:#15171e;font-size:12px;}</style>` + result;
         }
       } catch (err) {
         statusBadge.textContent = 'ERR: ' + err.message;
-        statusBadge.className = 'font-bold text-[#F7768E]';
+        statusBadge.className = 'font-bold text-[#f7768e]';
       }
     }
 
@@ -3146,7 +3482,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       outArea.classList.toggle('hidden', htmlPreviewActive);
       iframe.classList.toggle('hidden', !htmlPreviewActive);
       if (htmlPreviewActive) {
-        iframe.srcdoc = `<style>body{font-family:Verdana,sans-serif;padding:12px;color:#E6E9F0;background:#15171E;font-size:12px;}</style>` + outArea.value;
+        iframe.srcdoc = `<style>body{font-family:Verdana,sans-serif;padding:12px;color:#e6e9f0;background:#15171e;font-size:12px;}</style>` + outArea.value;
       }
     }
 
@@ -3189,7 +3525,7 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       }
 
       const extMap = {
-        html: 'html', markdown: 'md', json: 'json', 'json-min': 'min.json',
+        html: 'html', markdown: 'md', json: 'json',
         csv: 'csv', yaml: 'yaml', xml: 'xml', plain: 'txt', base64: 'b64.txt'
       };
       const ext = extMap[outFmt] || 'txt';
@@ -3197,9 +3533,9 @@ Turn **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, a
       showToast(`saved superconvert_output.${ext}`, 'success');
     }
 
-    // -----------------------------------------------------------------------
+    // =======================================================================
     // INITIALIZATION
-    // -----------------------------------------------------------------------
+    // =======================================================================
     window.addEventListener('DOMContentLoaded', () => {
       captureDefaultEditableTexts();
       applySavedOverrides();
