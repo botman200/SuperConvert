@@ -1,13 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniConvert Studio — 100% Client-Side Media & File Suite</title>
+  <title>OmniConvert Studio 2003 — Client-Side Multimedia & Document Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- LameJS for MP3 Encoding -->
@@ -20,788 +17,1168 @@
   <!-- js-yaml for YAML <-> JSON -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            slate: {
-              850: '#151e32',
-              925: '#0b101d',
-              950: '#070b14',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
+    :root {
+      --xp-bg: #ECE9D8;
+      --xp-surface: #F5F4EA;
+      --xp-border-light: #FFFFFF;
+      --xp-border-mid: #ACA899;
+      --xp-border-dark: #716F64;
+      --xp-blue-start: #0054E3;
+      --xp-blue-mid: #2780F8;
+      --xp-blue-end: #0046C7;
+      --xp-text: #000000;
+      --xp-muted: #4A4A4A;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important; /* Authentic Y2K sharp edges */
+    }
+
     body {
-      background-color: #070b14;
-      color: #f1f5f9;
-      font-family: 'Inter', sans-serif;
+      background-color: #3A6EA5; /* Classic Windows 2000 / XP Bliss-blue desktop */
+      background-image: radial-gradient(circle at 30% 20%, #4E86C1 0%, #245EDC 60%, #1941A5 100%);
+      color: var(--xp-text);
+      font-family: Tahoma, Verdana, "MS Sans Serif", sans-serif;
+      font-size: 11px;
+      margin: 0;
+      padding: 8px;
+      min-height: 100vh;
       overflow-x: hidden;
     }
-    /* Custom subtle scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    .font-mono-retro {
+      font-family: "Courier New", Courier, monospace !important;
     }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
+
+    /* Classic Window Chrome */
+    .xp-window {
+      background-color: var(--xp-bg);
+      border: 3px solid #0054E3;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.45);
+      border-top-left-radius: 6px !important;
+      border-top-right-radius: 6px !important;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
+
+    .xp-titlebar {
+      background: linear-gradient(180deg, #0968F6 0%, #2B88FF 12%, #0558E4 50%, #0046C7 88%, #003BB3 100%);
+      color: #FFFFFF;
+      text-shadow: 1px 1px 1px #002366;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      border-top-left-radius: 3px !important;
+      border-top-right-radius: 3px !important;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+
+    /* Title bar caption buttons */
+    .xp-win-btn {
+      width: 21px;
+      height: 21px;
+      font-family: "Marlett", Tahoma, sans-serif;
+      font-weight: bold;
+      font-size: 11px;
+      color: #FFFFFF;
+      background: linear-gradient(180deg, #3D95FF 0%, #0054E3 60%, #003BB3 100%);
+      border: 1px solid #FFFFFF;
+      box-shadow: inset -1px -1px 1px rgba(0, 0, 0, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
-    /* Checkerboard transparency background for image/video canvas */
-    .checkerboard {
-      background-color: #111827;
-      background-image:
-        linear-gradient(45deg, #1e293b 25%, transparent 25%),
-        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #1e293b 75%),
-        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    .xp-win-btn:active {
+      background: #003BB3;
+      padding-top: 1px;
+      padding-left: 1px;
     }
-    /* Custom range sliders */
+    .xp-win-btn-close {
+      background: linear-gradient(180deg, #F47A60 0%, #E04322 50%, #B8250A 100%);
+    }
+    .xp-win-btn-close:active {
+      background: #9E1E06;
+    }
+
+    /* Classic 3D Beveled Panels */
+    .xp-raised {
+      background-color: var(--xp-bg);
+      border-top: 1px solid var(--xp-border-light);
+      border-left: 1px solid var(--xp-border-light);
+      border-right: 1px solid var(--xp-border-dark);
+      border-bottom: 1px solid var(--xp-border-dark);
+    }
+
+    .xp-sunken {
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--xp-border-dark);
+      border-left: 2px solid var(--xp-border-dark);
+      border-right: 2px solid var(--xp-border-light);
+      border-bottom: 2px solid var(--xp-border-light);
+    }
+
+    .xp-sunken-dark {
+      background-color: #0D0D0D;
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+    }
+
+    /* Classic XP / Win2K Push Buttons */
+    .xp-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #ECE9D8 85%, #D6D2C2 100%);
+      border: 1px solid #003C74;
+      box-shadow: inset 1px 1px 0px #FFFFFF, inset -1px -1px 0px #ACA899;
+      color: #000000;
+      font-family: Tahoma, sans-serif;
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+    }
+    .xp-btn:hover {
+      box-shadow: inset 1px 1px 0px #FFF0CF, inset -1px -1px 0px #E59700, 0 0 0 1px #F8B330;
+    }
+    .xp-btn:active {
+      background: #E2DFD0;
+      box-shadow: inset 1px 1px 2px #716F64;
+      padding-top: 5px;
+      padding-left: 11px;
+      padding-bottom: 3px;
+      padding-right: 9px;
+    }
+    .xp-btn:focus-visible {
+      outline: 1px dotted #000000;
+      outline-offset: -4px;
+    }
+
+    .xp-btn-primary {
+      background: linear-gradient(180deg, #EAF3FF 0%, #BBD7FA 50%, #8BB8F2 100%);
+      border: 1px solid #003C74;
+      font-weight: bold;
+    }
+
+    .xp-btn-active {
+      background: #D6D2C2 !important;
+      box-shadow: inset 1px 1px 2px #716F64 !important;
+      font-weight: bold;
+      border-color: #003C74;
+    }
+
+    /* Classic Property Sheet Tabs */
+    .xp-tab {
+      background: linear-gradient(180deg, #F9F8F4 0%, #E4E1D2 100%);
+      border-top: 1px solid #919B9C;
+      border-left: 1px solid #919B9C;
+      border-right: 1px solid #919B9C;
+      border-bottom: 1px solid #919B9C;
+      color: #000000;
+      padding: 5px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      margin-bottom: -1px;
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .xp-tab:hover:not(.active) {
+      border-top: 2px solid #E68B2C;
+    }
+    .xp-tab.active {
+      background: #F5F4EA;
+      border-top: 2px solid #E68B2C;
+      border-bottom: 1px solid #F5F4EA;
+      font-weight: bold;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      z-index: 10;
+    }
+
+    .xp-tab-pane {
+      background-color: #F5F4EA;
+      border: 1px solid #919B9C;
+      box-shadow: 1px 1px 0px #FFFFFF inset;
+    }
+
+    /* Classic Fieldset / GroupBox */
+    .xp-group {
+      border: 1px solid #D0D0BF;
+      box-shadow: inset 1px 1px 0px #FFFFFF, 1px 1px 0px #FFFFFF;
+      padding: 10px 10px 8px 10px;
+      margin: 0;
+    }
+    .xp-group legend {
+      color: #0046D5;
+      font-size: 11px;
+      font-weight: normal;
+      padding: 0 4px;
+    }
+
+    /* Classic Form Inputs */
+    .xp-input, .xp-select {
+      background-color: #FFFFFF;
+      border-top: 1px solid #7F9DB9;
+      border-left: 1px solid #7F9DB9;
+      border-right: 1px solid #7F9DB9;
+      border-bottom: 1px solid #7F9DB9;
+      color: #000000;
+      font-family: Tahoma, sans-serif;
+      font-size: 11px;
+      padding: 3px 5px;
+      outline: none;
+    }
+    .xp-input:focus, .xp-select:focus {
+      background-color: #FFFFE1;
+    }
+
+    /* Classic Range Track & Thumb */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      background: #1e293b;
-      height: 6px;
-      border-radius: 999px;
+      background: #D6D2C2;
+      height: 4px;
+      border-top: 1px solid #716F64;
+      border-left: 1px solid #716F64;
+      border-bottom: 1px solid #FFFFFF;
+      border-right: 1px solid #FFFFFF;
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #6366f1;
+      width: 11px;
+      height: 18px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #ECE9D8 75%, #ACA899 100%);
+      border: 1px solid #003C74;
       cursor: pointer;
-      border: 2px solid #e0e7ff;
-      box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
-      transition: transform 0.1s ease;
     }
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
+      border-color: #E68B2C;
+    }
+
+    /* Checkerboard for transparent image areas */
+    .checkerboard {
+      background-color: #CCCCCC;
+      background-image:
+        linear-gradient(45deg, #999999 25%, transparent 25%),
+        linear-gradient(-45deg, #999999 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #999999 75%),
+        linear-gradient(-45deg, transparent 75%, #999999 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    /* Segmented XP Green Progress Bar */
+    .xp-progress-track {
+      background: #FFFFFF;
+      border: 1px solid #716F64;
+      box-shadow: inset 1px 1px 1px #ACA899;
+      height: 16px;
+      padding: 2px;
+      overflow: hidden;
+    }
+    .xp-progress-fill {
+      height: 100%;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #28D428 0px,
+        #28D428 8px,
+        #FFFFFF 8px,
+        #FFFFFF 10px
+      );
+      transition: width 0.15s linear;
+    }
+
+    /* Menu bar dropdowns */
+    .xp-menu-item {
+      padding: 3px 8px;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+    }
+    .xp-menu-item:hover {
+      background-color: #316AC5;
+      color: #FFFFFF;
+    }
+    .xp-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 195px;
+      background-color: #FFFFFF;
+      border: 1px solid #ACA899;
+      box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35);
+      z-index: 60;
+      color: #000000;
+      padding: 2px;
+    }
+    .xp-dropdown-row {
+      padding: 4px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .xp-dropdown-row:hover {
+      background-color: #316AC5;
+      color: #FFFFFF;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="flex flex-col items-center justify-start">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Retro Notification Balloon Container -->
+  <div id="toast-container" class="fixed bottom-9 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            OmniConvert <span class="text-indigo-400">Studio</span>
-          </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Universal Client-Side Media & Document Suite</p>
-        </div>
-      </div>
+  <!-- Main Desktop Application Window -->
+  <div id="main-app-window" class="xp-window w-full max-w-6xl flex flex-col my-1">
 
-      <!-- Privacy & Static Hosting Badge -->
+    <!-- 1. Classic Windows XP Title Bar -->
+    <div class="xp-titlebar">
       <div class="flex items-center gap-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="hidden md:inline">100% Client-Side • Zero Server Uploads • GitHub Pages Ready</span>
-          <span class="md:hidden">100% Local & Private</span>
+        <!-- Pixel Art App Icon -->
+        <div class="w-4 h-4 bg-amber-300 border border-white flex items-center justify-center shadow-sm">
+          <div class="w-2 h-2 bg-blue-700"></div>
         </div>
+        <span class="font-bold text-[12px] tracking-normal">OmniConvert Studio 2003 [100% Client-Side Media &amp; Document Utility]</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" onclick="showToast('Minimized to virtual taskbar (simulated).', 'info')" title="Minimize" class="xp-win-btn">_</button>
+        <button type="button" onclick="toggleWindowMaximize()" title="Maximize / Restore" class="xp-win-btn">□</button>
+        <button type="button" onclick="showToast('Cannot exit: OmniConvert Studio is running in single-page mode.', 'info')" title="Close" class="xp-win-btn xp-win-btn-close">X</button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 sm:gap-2 overflow-x-auto no-scrollbar pb-px">
-      <button onclick="switchTab('image')" id="tab-btn-image" class="tab-btn active group flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-indigo-500 text-white whitespace-nowrap transition-colors">
-        <i data-lucide="image" class="w-4 h-4 text-indigo-400"></i>
-        <span>Image Studio</span>
-      </button>
-      <button onclick="switchTab('video')" id="tab-btn-video" class="tab-btn group flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
-        <i data-lucide="film" class="w-4 h-4 text-violet-400"></i>
-        <span>Video Studio</span>
-      </button>
-      <button onclick="switchTab('audio')" id="tab-btn-audio" class="tab-btn group flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
-        <i data-lucide="audio-waveform" class="w-4 h-4 text-emerald-400"></i>
-        <span>Audio Studio</span>
-      </button>
-      <button onclick="switchTab('text')" id="tab-btn-text" class="tab-btn group flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
-        <i data-lucide="file-code-2" class="w-4 h-4 text-amber-400"></i>
-        <span>Text & Docs</span>
-      </button>
-    </nav>
-  </header>
-
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-    <!-- =================================================================== -->
-    <!-- 1. IMAGE STUDIO TAB                                                 -->
-    <!-- =================================================================== -->
-    <section id="tab-image" class="tab-panel space-y-6">
-      <!-- Upload Dropzone -->
-      <div id="img-dropzone" class="relative border-2 border-dashed border-slate-700 hover:border-indigo-500/70 bg-slate-900/50 hover:bg-slate-900/80 rounded-2xl p-8 text-center transition-all cursor-pointer group">
-        <input type="file" id="img-input" accept="image/*" class="hidden" />
-        <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-          <i data-lucide="upload-cloud" class="w-6 h-6 text-indigo-400"></i>
+    <!-- 2. Classic Menu Bar -->
+    <div class="bg-[#ECE9D8] border-b border-[#ACA899] px-1 py-0.5 flex items-center justify-between text-[11px]">
+      <div class="flex items-center">
+        <!-- File Menu -->
+        <div class="xp-menu-item" onclick="toggleMenu('menu-file')">
+          <u>F</u>ile
+          <div id="menu-file" class="xp-dropdown hidden" onclick="event.stopPropagation()">
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('image'); document.getElementById('img-input').click()">
+              <span>Open Image...</span><span class="text-gray-400">Ctrl+I</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('video'); document.getElementById('vid-input').click()">
+              <span>Open Video...</span><span class="text-gray-400">Ctrl+V</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('audio'); document.getElementById('aud-input').click()">
+              <span>Open Audio...</span><span class="text-gray-400">Ctrl+A</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('text'); document.getElementById('txt-file-input').click()">
+              <span>Open Text / Document...</span><span class="text-gray-400">Ctrl+T</span>
+            </div>
+            <div class="border-t border-gray-300 my-1"></div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); location.reload()">
+              <span>Reset Workspace</span><span>F5</span>
+            </div>
+          </div>
         </div>
-        <h2 class="text-base font-semibold text-white">Drop an image here or click to browse</h2>
-        <p class="text-xs text-slate-400 mt-1">Supports PNG, JPG/JPEG, WEBP, GIF, BMP, SVG, ICO • Instant local canvas processing</p>
-        <div class="mt-4 flex justify-center gap-2">
-          <button type="button" onclick="event.stopPropagation(); loadSampleImage()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition">
-            Load Sample Image
-          </button>
+
+        <!-- Edit Menu -->
+        <div class="xp-menu-item" onclick="toggleMenu('menu-edit')">
+          <u>E</u>dit
+          <div id="menu-edit" class="xp-dropdown hidden" onclick="event.stopPropagation()">
+            <div class="xp-dropdown-row" onclick="closeMenus(); resetImageCrop()">
+              <span>Reset Image Crop</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); resetVideoFilters()">
+              <span>Reset Video Filters</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); resetAudioEffects()">
+              <span>Reset Audio Effects</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); copyConvertedText()">
+              <span>Copy Text Output</span><span>Ctrl+C</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- View / Studios Menu -->
+        <div class="xp-menu-item" onclick="toggleMenu('menu-view')">
+          <u>V</u>iew
+          <div id="menu-view" class="xp-dropdown hidden" onclick="event.stopPropagation()">
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('image')"><span>Image Studio</span></div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('video')"><span>Video Studio</span></div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('audio')"><span>Audio Studio</span></div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('text')"><span>Text &amp; Docs Converter</span></div>
+          </div>
+        </div>
+
+        <!-- Tools / Samples Menu -->
+        <div class="xp-menu-item" onclick="toggleMenu('menu-tools')">
+          <u>T</u>ools
+          <div id="menu-tools" class="xp-dropdown hidden" onclick="event.stopPropagation()">
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('image'); loadSampleImage()">
+              <span>Generate Sample Bitmap</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('video'); generateSampleVideo()">
+              <span>Generate 4s Demo AVI/WEBM</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('audio'); generateSampleAudio()">
+              <span>Synthesize Cmaj7 WAV</span>
+            </div>
+            <div class="xp-dropdown-row" onclick="closeMenus(); switchTab('text'); loadTextSample()">
+              <span>Load Sample Markup/Data</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Help Menu -->
+        <div class="xp-menu-item" onclick="toggleMenu('menu-help')">
+          <u>H</u>elp
+          <div id="menu-help" class="xp-dropdown hidden" onclick="event.stopPropagation()">
+            <div class="xp-dropdown-row" onclick="closeMenus(); toggleAboutDialog(true)">
+              <span>About OmniConvert Studio 2003...</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Image Workspace -->
-      <div id="img-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left/Center Interactive Canvas Cropper -->
-        <div class="lg:col-span-8 flex flex-col gap-4">
-          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-            <!-- Toolbar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-medium text-slate-400 mr-1">Aspect Ratio:</span>
-                <button onclick="setImageCropRatio('free')" data-ratio="free" class="img-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white">Free</button>
-                <button onclick="setImageCropRatio('1:1')" data-ratio="1:1" class="img-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">1:1</button>
-                <button onclick="setImageCropRatio('16:9')" data-ratio="16:9" class="img-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">16:9</button>
-                <button onclick="setImageCropRatio('4:3')" data-ratio="4:3" class="img-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">4:3</button>
-                <button onclick="setImageCropRatio('9:16')" data-ratio="9:16" class="img-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">9:16</button>
-                <button onclick="setImageCropRatio('3:2')" data-ratio="3:2" class="img-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">3:2</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="resetImageCrop()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1">
-                  <i data-lucide="maximize" class="w-3.5 h-3.5"></i> Reset Crop
-                </button>
-                <button onclick="document.getElementById('img-input').click()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1">
-                  <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Replace
-                </button>
-              </div>
-            </div>
+      <!-- Right Status Tag -->
+      <div class="hidden sm:flex items-center gap-1.5 pr-2 text-[10px] text-[#003399] font-bold">
+        <span class="inline-block w-2 h-2 bg-[#00B000] border border-[#005500]"></span>
+        <span>LOCAL ENGINE: READY • GITHUB PAGES STATIC MODE</span>
+      </div>
+    </div>
 
-            <!-- Interactive Crop Canvas Area -->
-            <div id="img-canvas-container" class="relative w-full h-[360px] sm:h-[440px] rounded-xl checkerboard overflow-hidden flex items-center justify-center select-none touch-none">
-              <canvas id="img-crop-canvas" class="max-w-full max-h-full cursor-crosshair"></canvas>
-            </div>
+    <!-- 3. Classic Icon Toolbar -->
+    <div class="bg-[#ECE9D8] border-t border-white border-b border-[#ACA899] px-2 py-1.5 flex flex-wrap items-center gap-1.5">
+      <button type="button" onclick="switchTab('image'); document.getElementById('img-input').click()" class="xp-btn">
+        <i data-lucide="image" class="w-3.5 h-3.5 text-blue-700"></i>
+        <span>Open Image</span>
+      </button>
+      <button type="button" onclick="switchTab('video'); document.getElementById('vid-input').click()" class="xp-btn">
+        <i data-lucide="film" class="w-3.5 h-3.5 text-purple-800"></i>
+        <span>Open Video</span>
+      </button>
+      <button type="button" onclick="switchTab('audio'); document.getElementById('aud-input').click()" class="xp-btn">
+        <i data-lucide="volume-2" class="w-3.5 h-3.5 text-green-700"></i>
+        <span>Open Audio</span>
+      </button>
+      <button type="button" onclick="switchTab('text'); document.getElementById('txt-file-input').click()" class="xp-btn">
+        <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-700"></i>
+        <span>Open Text</span>
+      </button>
 
-            <!-- Exact Crop Coordinates -->
-            <div class="grid grid-cols-4 gap-2 pt-1">
-              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-                <label class="block text-[10px] uppercase tracking-wider text-slate-400">Crop X (px)</label>
-                <input type="number" id="img-crop-x" oninput="updateImageCropFromInputs()" class="w-full bg-transparent text-sm font-mono text-white focus:outline-none mt-0.5" />
-              </div>
-              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-                <label class="block text-[10px] uppercase tracking-wider text-slate-400">Crop Y (px)</label>
-                <input type="number" id="img-crop-y" oninput="updateImageCropFromInputs()" class="w-full bg-transparent text-sm font-mono text-white focus:outline-none mt-0.5" />
-              </div>
-              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-                <label class="block text-[10px] uppercase tracking-wider text-slate-400">Crop W (px)</label>
-                <input type="number" id="img-crop-w" oninput="updateImageCropFromInputs()" class="w-full bg-transparent text-sm font-mono text-white focus:outline-none mt-0.5" />
-              </div>
-              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-                <label class="block text-[10px] uppercase tracking-wider text-slate-400">Crop H (px)</label>
-                <input type="number" id="img-crop-h" oninput="updateImageCropFromInputs()" class="w-full bg-transparent text-sm font-mono text-white focus:outline-none mt-0.5" />
-              </div>
+      <div class="h-5 w-px bg-[#ACA899] border-r border-white mx-1"></div>
+
+      <button type="button" onclick="toggleAboutDialog(true)" class="xp-btn">
+        <i data-lucide="info" class="w-3.5 h-3.5 text-blue-800"></i>
+        <span>System Info</span>
+      </button>
+    </div>
+
+    <!-- 4. Property Sheet Tab Strip & Main Workspace Body -->
+    <div class="p-3 bg-[#ECE9D8] flex-1">
+      <!-- Folder Tabs -->
+      <div class="flex flex-wrap items-end gap-0.5 pl-1">
+        <button type="button" onclick="switchTab('image')" id="tab-btn-image" class="xp-tab active">
+          <i data-lucide="image" class="w-3.5 h-3.5 text-blue-700"></i>
+          <span>Image Studio</span>
+        </button>
+        <button type="button" onclick="switchTab('video')" id="tab-btn-video" class="xp-tab">
+          <i data-lucide="film" class="w-3.5 h-3.5 text-purple-800"></i>
+          <span>Video Studio</span>
+        </button>
+        <button type="button" onclick="switchTab('audio')" id="tab-btn-audio" class="xp-tab">
+          <i data-lucide="audio-waveform" class="w-3.5 h-3.5 text-green-700"></i>
+          <span>Audio Studio</span>
+        </button>
+        <button type="button" onclick="switchTab('text')" id="tab-btn-text" class="xp-tab">
+          <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-amber-700"></i>
+          <span>Text &amp; Docs</span>
+        </button>
+      </div>
+
+      <!-- Property Sheet Main Content Container -->
+      <div class="xp-tab-pane p-3 sm:p-4">
+
+        <!-- ================================================================= -->
+        <!-- 1. IMAGE STUDIO TAB                                               -->
+        <!-- ================================================================= -->
+        <section id="tab-image" class="tab-panel space-y-3">
+          <!-- Upload Dropzone -->
+          <div id="img-dropzone" class="xp-sunken p-8 text-center cursor-pointer hover:bg-[#FFFFF0]">
+            <input type="file" id="img-input" accept="image/*" class="hidden" />
+            <div class="w-10 h-10 bg-[#ECE9D8] xp-raised flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="folder-open" class="w-5 h-5 text-amber-600"></i>
+            </div>
+            <p class="font-bold text-[12px] text-black">Click here or drag &amp; drop an Image File into this box</p>
+            <p class="text-[11px] text-[#4A4A4A] mt-1">Supported Formats: PNG, JPG/JPEG, WEBP, GIF, BMP, SVG, ICO • 100% Client-Side HTML5 Canvas</p>
+            <div class="mt-3">
+              <button type="button" onclick="event.stopPropagation(); loadSampleImage()" class="xp-btn">
+                Load Sample Bitmap (1280x720)
+              </button>
             </div>
           </div>
 
-          <!-- Before / After Metadata Bar -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
-              <div>
-                <p class="text-[11px] uppercase tracking-wider text-slate-400">Original File</p>
-                <p id="img-orig-meta" class="text-sm font-medium text-slate-200 mt-0.5">—</p>
+          <!-- Image Workspace -->
+          <div id="img-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- Left/Center Interactive Canvas Cropper -->
+            <div class="lg:col-span-8 flex flex-col gap-3">
+              <fieldset class="xp-group space-y-2.5">
+                <legend>Interactive Crop &amp; Canvas Viewport</legend>
+
+                <!-- Aspect Ratio Toolbar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#D0D0BF]">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="font-bold mr-1">Aspect Ratio:</span>
+                    <button type="button" onclick="setImageCropRatio('free')" data-ratio="free" class="img-ratio-btn xp-btn xp-btn-active">Free</button>
+                    <button type="button" onclick="setImageCropRatio('1:1')" data-ratio="1:1" class="img-ratio-btn xp-btn">1:1</button>
+                    <button type="button" onclick="setImageCropRatio('16:9')" data-ratio="16:9" class="img-ratio-btn xp-btn">16:9</button>
+                    <button type="button" onclick="setImageCropRatio('4:3')" data-ratio="4:3" class="img-ratio-btn xp-btn">4:3</button>
+                    <button type="button" onclick="setImageCropRatio('9:16')" data-ratio="9:16" class="img-ratio-btn xp-btn">9:16</button>
+                    <button type="button" onclick="setImageCropRatio('3:2')" data-ratio="3:2" class="img-ratio-btn xp-btn">3:2</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="resetImageCrop()" class="xp-btn">Reset Crop</button>
+                    <button type="button" onclick="document.getElementById('img-input').click()" class="xp-btn">Browse...</button>
+                  </div>
+                </div>
+
+                <!-- Sunken Canvas Viewport -->
+                <div id="img-canvas-container" class="xp-sunken-dark relative w-full h-[340px] sm:h-[410px] checkerboard overflow-hidden flex items-center justify-center select-none touch-none">
+                  <canvas id="img-crop-canvas" class="max-w-full max-h-full cursor-crosshair"></canvas>
+                </div>
+
+                <!-- Exact Crop Coordinates -->
+                <div class="grid grid-cols-4 gap-2">
+                  <div class="xp-raised p-1.5">
+                    <label class="block text-[10px] text-[#4A4A4A]">Crop X (px):</label>
+                    <input type="number" id="img-crop-x" oninput="updateImageCropFromInputs()" class="xp-input w-full font-mono-retro mt-0.5" />
+                  </div>
+                  <div class="xp-raised p-1.5">
+                    <label class="block text-[10px] text-[#4A4A4A]">Crop Y (px):</label>
+                    <input type="number" id="img-crop-y" oninput="updateImageCropFromInputs()" class="xp-input w-full font-mono-retro mt-0.5" />
+                  </div>
+                  <div class="xp-raised p-1.5">
+                    <label class="block text-[10px] text-[#4A4A4A]">Crop Width:</label>
+                    <input type="number" id="img-crop-w" oninput="updateImageCropFromInputs()" class="xp-input w-full font-mono-retro mt-0.5" />
+                  </div>
+                  <div class="xp-raised p-1.5">
+                    <label class="block text-[10px] text-[#4A4A4A]">Crop Height:</label>
+                    <input type="number" id="img-crop-h" oninput="updateImageCropFromInputs()" class="xp-input w-full font-mono-retro mt-0.5" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Source vs Output Telemetry -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="xp-sunken p-2 flex items-center justify-between">
+                  <div>
+                    <div class="text-[10px] text-[#4A4A4A] uppercase">Source Image</div>
+                    <div id="img-orig-meta" class="font-bold text-black">—</div>
+                  </div>
+                  <span id="img-orig-size" class="xp-raised px-2 py-0.5 font-mono-retro">0 KB</span>
+                </div>
+                <div class="xp-sunken p-2 flex items-center justify-between bg-[#FFFFE1]">
+                  <div>
+                    <div class="text-[10px] text-[#003399] uppercase font-bold">Output Target</div>
+                    <div id="img-out-meta" class="font-bold text-black">—</div>
+                  </div>
+                  <span id="img-out-size" class="xp-raised px-2 py-0.5 font-mono-retro font-bold text-[#003399]">~0 KB</span>
+                </div>
               </div>
-              <span id="img-orig-size" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono text-slate-300">0 KB</span>
             </div>
-            <div class="bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-3.5 flex items-center justify-between">
-              <div>
-                <p class="text-[11px] uppercase tracking-wider text-indigo-300">Output Preview</p>
-                <p id="img-out-meta" class="text-sm font-medium text-white mt-0.5">—</p>
-              </div>
-              <span id="img-out-size" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-xs font-mono text-indigo-200">~0 KB</span>
+
+            <!-- Right Settings & Export Panel -->
+            <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+              <fieldset class="xp-group space-y-3">
+                <legend>Resolution &amp; Format Properties</legend>
+
+                <!-- Resolution / Dimensions -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold">Output Dimensions (px):</span>
+                    <button type="button" id="img-lock-ratio-btn" onclick="toggleImageAspectLock()" class="xp-btn py-0.5 px-2">
+                      <i data-lucide="lock" class="w-3 h-3"></i> <span>Locked</span>
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[10px] mb-0.5">Width (px):</label>
+                      <input type="number" id="img-out-w" oninput="handleImageDimChange('w')" class="xp-input w-full font-mono-retro" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] mb-0.5">Height (px):</label>
+                      <input type="number" id="img-out-h" oninput="handleImageDimChange('h')" class="xp-input w-full font-mono-retro" />
+                    </div>
+                  </div>
+                  <!-- Scale Presets -->
+                  <div class="flex flex-wrap gap-1 pt-1">
+                    <button type="button" onclick="applyImageScalePreset(0.25)" class="xp-btn px-1.5 py-0.5">25%</button>
+                    <button type="button" onclick="applyImageScalePreset(0.5)" class="xp-btn px-1.5 py-0.5">50%</button>
+                    <button type="button" onclick="applyImageScalePreset(0.75)" class="xp-btn px-1.5 py-0.5">75%</button>
+                    <button type="button" onclick="applyImageScalePreset(1)" class="xp-btn px-1.5 py-0.5">100%</button>
+                    <button type="button" onclick="applyImageScalePreset(2)" class="xp-btn px-1.5 py-0.5">200%</button>
+                    <button type="button" onclick="applyImageFixedWidth(1920)" class="xp-btn px-1.5 py-0.5">1080p</button>
+                    <button type="button" onclick="applyImageFixedWidth(3840)" class="xp-btn px-1.5 py-0.5">4K</button>
+                  </div>
+                </div>
+
+                <!-- Target Format -->
+                <div class="space-y-1">
+                  <label class="block font-bold">Output File Type:</label>
+                  <select id="img-format" onchange="updateImageEstimate()" class="xp-select w-full">
+                    <option value="image/png">PNG (*.png) - Lossless Alpha</option>
+                    <option value="image/jpeg">JPEG (*.jpg) - Standard Photo</option>
+                    <option value="image/webp">WEBP (*.webp) - Modern Web</option>
+                    <option value="image/bmp">BMP (*.bmp) - Windows Bitmap</option>
+                    <option value="image/x-icon">ICO (*.ico) - Windows Icon</option>
+                  </select>
+                </div>
+
+                <!-- Compression Quality -->
+                <div id="img-quality-group" class="space-y-1">
+                  <div class="flex justify-between">
+                    <label class="font-bold">Compression Quality:</label>
+                    <span id="img-quality-val" class="font-mono-retro font-bold">90%</span>
+                  </div>
+                  <input type="range" id="img-quality" min="1" max="100" value="90" oninput="document.getElementById('img-quality-val').textContent = this.value + '%'; updateImageEstimate()" class="w-full" />
+                </div>
+
+                <!-- Background Fill Color -->
+                <div class="space-y-1 pt-1 border-t border-[#D0D0BF]">
+                  <div class="flex items-center justify-between">
+                    <label class="font-bold">Alpha Matte / Fill Color:</label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="checkbox" id="img-use-bg" onchange="updateImageEstimate()" />
+                      <span>Enable Fill</span>
+                    </label>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="color" id="img-bg-color" value="#ffffff" onchange="document.getElementById('img-use-bg').checked = true; updateImageEstimate()" class="w-9 h-6 border border-[#7F9DB9] cursor-pointer" />
+                    <span class="text-[10px] text-[#4A4A4A]">Auto-applied for JPG / BMP exports.</span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Export CTA -->
+              <button type="button" onclick="exportImage()" class="xp-btn xp-btn-primary w-full py-2 text-[12px]">
+                <i data-lucide="save" class="w-4 h-4 text-blue-800"></i>
+                <span>Save &amp; Download Image...</span>
+              </button>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Right Settings & Export Panel -->
-        <div class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-5">
-          <div class="space-y-5">
-            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-              <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i> Resize & Format Settings
-            </h3>
+        <!-- ================================================================= -->
+        <!-- 2. VIDEO STUDIO TAB                                               -->
+        <!-- ================================================================= -->
+        <section id="tab-video" class="tab-panel hidden space-y-3">
+          <!-- Video Dropzone -->
+          <div id="vid-dropzone" class="xp-sunken p-8 text-center cursor-pointer hover:bg-[#FFFFF0]">
+            <input type="file" id="vid-input" accept="video/*" class="hidden" />
+            <div class="w-10 h-10 bg-[#ECE9D8] xp-raised flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="film" class="w-5 h-5 text-purple-800"></i>
+            </div>
+            <p class="font-bold text-[12px] text-black">Click here or drag &amp; drop a Video File (AVI / MP4 / WEBM / MOV)</p>
+            <p class="text-[11px] text-[#4A4A4A] mt-1">Trim frames, crop viewport, adjust brightness/contrast, scale resolution, and render to WEBM, MP4, or GIF89a</p>
+            <div class="mt-3">
+              <button type="button" onclick="event.stopPropagation(); generateSampleVideo()" class="xp-btn">
+                Generate Sample 4-Sec Demo Video
+              </button>
+            </div>
+          </div>
 
-            <!-- Resolution / Dimensions -->
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-medium text-slate-300">Output Resolution (px)</label>
-                <button type="button" id="img-lock-ratio-btn" onclick="toggleImageAspectLock()" class="flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300">
-                  <i data-lucide="lock" class="w-3.5 h-3.5"></i> <span>Locked</span>
-                </button>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Width</label>
-                  <input type="number" id="img-out-w" oninput="handleImageDimChange('w')" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:border-indigo-500 focus:outline-none" />
+          <!-- Video Workspace -->
+          <div id="vid-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- Left Video Preview + Crop Overlay + Timeline -->
+            <div class="lg:col-span-8 flex flex-col gap-3">
+              <fieldset class="xp-group space-y-2.5">
+                <legend>VirtualDub-Style Video Viewport &amp; Cropper</legend>
+
+                <!-- Top Crop & Aspect Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#D0D0BF]">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="font-bold mr-1">Crop Mode:</span>
+                    <button type="button" onclick="setVideoCropRatio('full')" data-vratio="full" class="vid-ratio-btn xp-btn xp-btn-active">Full Frame</button>
+                    <button type="button" onclick="setVideoCropRatio('free')" data-vratio="free" class="vid-ratio-btn xp-btn">Freeform</button>
+                    <button type="button" onclick="setVideoCropRatio('16:9')" data-vratio="16:9" class="vid-ratio-btn xp-btn">16:9</button>
+                    <button type="button" onclick="setVideoCropRatio('9:16')" data-vratio="9:16" class="vid-ratio-btn xp-btn">9:16</button>
+                    <button type="button" onclick="setVideoCropRatio('1:1')" data-vratio="1:1" class="vid-ratio-btn xp-btn">1:1</button>
+                    <button type="button" onclick="setVideoCropRatio('4:5')" data-vratio="4:5" class="vid-ratio-btn xp-btn">4:5</button>
+                  </div>
+                  <button type="button" onclick="document.getElementById('vid-input').click()" class="xp-btn">Load Video...</button>
                 </div>
-                <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Height</label>
-                  <input type="number" id="img-out-h" oninput="handleImageDimChange('h')" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:border-indigo-500 focus:outline-none" />
+
+                <!-- Sunken Black Video Monitor -->
+                <div class="xp-sunken-dark relative w-full h-[300px] sm:h-[370px] overflow-hidden flex items-center justify-center select-none touch-none">
+                  <video id="vid-player" playsinline class="max-w-full max-h-full pointer-events-none"></video>
+                  <canvas id="vid-crop-overlay" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
                 </div>
-              </div>
-              <!-- Scale Presets -->
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <button onclick="applyImageScalePreset(0.25)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">25%</button>
-                <button onclick="applyImageScalePreset(0.5)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">50%</button>
-                <button onclick="applyImageScalePreset(0.75)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">75%</button>
-                <button onclick="applyImageScalePreset(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">100%</button>
-                <button onclick="applyImageScalePreset(2)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">200%</button>
-                <button onclick="applyImageFixedWidth(1920)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-indigo-300">1080p</button>
-                <button onclick="applyImageFixedWidth(3840)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-indigo-300">4K</button>
-              </div>
+
+                <!-- Transport & Trim Timeline -->
+                <div class="xp-raised p-2 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" id="vid-play-btn" onclick="toggleVideoPlay()" class="xp-btn px-3 font-bold">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i> <span>Play</span>
+                      </button>
+                      <span id="vid-time-display" class="xp-sunken px-2 py-0.5 font-mono-retro text-black">00:00.0 / 00:00.0</span>
+                    </div>
+                    <div>
+                      <span>Selection Length: </span>
+                      <strong id="vid-trim-duration" class="font-mono-retro text-[#003399]">0.0s</strong>
+                    </div>
+                  </div>
+
+                  <!-- Trim Start & End Sliders -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#D0D0BF]">
+                    <div>
+                      <div class="flex justify-between mb-0.5">
+                        <span>Mark In (Start):</span>
+                        <span id="vid-start-label" class="font-mono-retro font-bold">0.0s</span>
+                      </div>
+                      <input type="range" id="vid-trim-start" min="0" max="10" step="0.1" value="0" oninput="handleVideoTrimChange('start')" class="w-full" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between mb-0.5">
+                        <span>Mark Out (End):</span>
+                        <span id="vid-end-label" class="font-mono-retro font-bold">10.0s</span>
+                      </div>
+                      <input type="range" id="vid-trim-end" min="0" max="10" step="0.1" value="10" oninput="handleVideoTrimChange('end')" class="w-full" />
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Video Color Filter Controls -->
+              <fieldset class="xp-group space-y-2">
+                <legend>Video Color &amp; ProcAmp Filters</legend>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Brightness:</span>
+                      <span id="vid-bright-val" class="font-mono-retro">100%</span>
+                    </div>
+                    <input type="range" id="vid-brightness" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Contrast:</span>
+                      <span id="vid-contrast-val" class="font-mono-retro">100%</span>
+                    </div>
+                    <input type="range" id="vid-contrast" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Saturation:</span>
+                      <span id="vid-sat-val" class="font-mono-retro">100%</span>
+                    </div>
+                    <input type="range" id="vid-saturation" min="0" max="200" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Grayscale:</span>
+                      <span id="vid-gray-val" class="font-mono-retro">0%</span>
+                    </div>
+                    <input type="range" id="vid-grayscale" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
+                  </div>
+                </div>
+                <div class="text-right">
+                  <button type="button" onclick="resetVideoFilters()" class="xp-btn py-0.5 px-2">Reset Defaults</button>
+                </div>
+              </fieldset>
             </div>
 
-            <!-- Target Format -->
-            <div class="space-y-2">
-              <label class="block text-xs font-medium text-slate-300">Target Format</label>
-              <select id="img-format" onchange="updateImageEstimate()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-indigo-500 focus:outline-none">
-                <option value="image/png">PNG (.png) — Lossless with Transparency</option>
-                <option value="image/jpeg">JPG / JPEG (.jpg) — Compact Photo</option>
-                <option value="image/webp">WEBP (.webp) — Modern Web Format</option>
-                <option value="image/bmp">BMP (.bmp) — Uncompressed Bitmap</option>
-                <option value="image/x-icon">ICO (.ico) — Favicon / App Icon</option>
-              </select>
-            </div>
+            <!-- Right Video Export Panel -->
+            <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+              <fieldset class="xp-group space-y-3">
+                <legend>Video Stream &amp; Codec Settings</legend>
 
-            <!-- Compression Quality -->
-            <div id="img-quality-group" class="space-y-2">
-              <div class="flex justify-between text-xs">
-                <label class="font-medium text-slate-300">Compression Quality</label>
-                <span id="img-quality-val" class="font-mono text-indigo-400">90%</span>
-              </div>
-              <input type="range" id="img-quality" min="1" max="100" value="90" oninput="document.getElementById('img-quality-val').textContent = this.value + '%'; updateImageEstimate()" class="w-full" />
-            </div>
+                <div class="xp-sunken p-2 space-y-1">
+                  <div class="flex justify-between">
+                    <span class="text-[#4A4A4A]">Source Resolution:</span>
+                    <span id="vid-orig-res" class="font-mono-retro font-bold">—</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#4A4A4A]">Cropped Frame:</span>
+                    <span id="vid-crop-res" class="font-mono-retro font-bold text-[#003399]">—</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#4A4A4A]">Source File Size:</span>
+                    <span id="vid-orig-size" class="font-mono-retro">—</span>
+                  </div>
+                </div>
 
-            <!-- Background Fill Color -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-medium text-slate-300">Background Fill (for Transparent)</label>
-                <label class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
-                  <input type="checkbox" id="img-use-bg" onchange="updateImageEstimate()" class="rounded bg-slate-950 border-slate-700 text-indigo-500 focus:ring-0" />
-                  <span>Enable Fill</span>
+                <div class="space-y-1">
+                  <label class="block font-bold">Target Container Format:</label>
+                  <select id="vid-format" class="xp-select w-full">
+                    <option value="webm">WEBM (*.webm) - VP8/VP9 Stream</option>
+                    <option value="mp4">MP4 (*.mp4) - MPEG-4 Video</option>
+                    <option value="gif">Animated GIF (*.gif) - GIF89a Loop</option>
+                  </select>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block font-bold">Resize / Output Resolution:</label>
+                  <select id="vid-res-preset" onchange="toggleCustomVideoRes()" class="xp-select w-full">
+                    <option value="original">100% Original Cropped Size</option>
+                    <option value="1080">1080p Full HD (1920px max)</option>
+                    <option value="720">720p HD (1280px max)</option>
+                    <option value="480">480p SD (854px max)</option>
+                    <option value="360">360p Web (640px max)</option>
+                    <option value="custom">Custom Width × Height...</option>
+                  </select>
+                  <div id="vid-custom-res-inputs" class="hidden grid grid-cols-2 gap-1.5 pt-1">
+                    <input type="number" id="vid-custom-w" placeholder="Width (px)" class="xp-input font-mono-retro" />
+                    <input type="number" id="vid-custom-h" placeholder="Height (px)" class="xp-input font-mono-retro" />
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block font-bold">Frame Rate / Playback Speed:</label>
+                  <div class="grid grid-cols-4 gap-1">
+                    <button type="button" onclick="setVideoSpeed(0.5)" data-vspeed="0.5" class="vid-speed-btn xp-btn font-mono-retro">0.5x</button>
+                    <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vid-speed-btn xp-btn xp-btn-active font-mono-retro">1.0x</button>
+                    <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vid-speed-btn xp-btn font-mono-retro">1.5x</button>
+                    <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vid-speed-btn xp-btn font-mono-retro">2.0x</button>
+                  </div>
+                </div>
+
+                <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                  <input type="checkbox" id="vid-mute" />
+                  <span>Strip / Mute Audio Track</span>
                 </label>
-              </div>
-              <div class="flex items-center gap-2">
-                <input type="color" id="img-bg-color" value="#ffffff" onchange="document.getElementById('img-use-bg').checked = true; updateImageEstimate()" class="w-10 h-9 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" />
-                <span class="text-xs text-slate-400">Auto-applied when converting PNG/WEBP to JPG or BMP.</span>
-              </div>
-            </div>
-          </div>
 
-          <!-- Download CTA -->
-          <button onclick="exportImage()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Convert & Download Image</span>
-          </button>
-        </div>
-      </div>
-    </section>
+                <!-- Segmented XP Progress Bar -->
+                <div id="vid-progress-box" class="hidden space-y-1 xp-raised p-2">
+                  <div class="flex justify-between text-[10px]">
+                    <span id="vid-progress-label" class="font-bold">Encoding frames...</span>
+                    <span id="vid-progress-pct" class="font-mono-retro">0%</span>
+                  </div>
+                  <div class="xp-progress-track">
+                    <div id="vid-progress-bar" class="xp-progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </fieldset>
 
-    <!-- =================================================================== -->
-    <!-- 2. VIDEO STUDIO TAB                                                 -->
-    <!-- =================================================================== -->
-    <section id="tab-video" class="tab-panel hidden space-y-6">
-      <!-- Video Dropzone -->
-      <div id="vid-dropzone" class="relative border-2 border-dashed border-slate-700 hover:border-violet-500/70 bg-slate-900/50 hover:bg-slate-900/80 rounded-2xl p-8 text-center transition-all cursor-pointer group">
-        <input type="file" id="vid-input" accept="video/*" class="hidden" />
-        <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-          <i data-lucide="video" class="w-6 h-6 text-violet-400"></i>
-        </div>
-        <h2 class="text-base font-semibold text-white">Drop a video file here or click to browse</h2>
-        <p class="text-xs text-slate-400 mt-1">Supports MP4, WEBM, MOV, MKV • Trim, Crop, Resize, Filter & Convert to WEBM, MP4, or Animated GIF</p>
-        <div class="mt-4 flex justify-center gap-2">
-          <button type="button" onclick="event.stopPropagation(); generateSampleVideo()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition">
-            Generate Sample Demo Video
-          </button>
-        </div>
-      </div>
-
-      <!-- Video Workspace -->
-      <div id="vid-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Video Preview + Crop Overlay + Timeline -->
-        <div class="lg:col-span-8 flex flex-col gap-4">
-          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-4">
-            <!-- Top Crop & Aspect Controls -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-medium text-slate-400 mr-1">Crop Ratio:</span>
-                <button onclick="setVideoCropRatio('full')" data-vratio="full" class="vid-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-violet-600 text-white">Full (No Crop)</button>
-                <button onclick="setVideoCropRatio('free')" data-vratio="free" class="vid-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Freeform</button>
-                <button onclick="setVideoCropRatio('16:9')" data-vratio="16:9" class="vid-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">16:9</button>
-                <button onclick="setVideoCropRatio('9:16')" data-vratio="9:16" class="vid-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">9:16</button>
-                <button onclick="setVideoCropRatio('1:1')" data-vratio="1:1" class="vid-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">1:1</button>
-                <button onclick="setVideoCropRatio('4:5')" data-vratio="4:5" class="vid-ratio-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">4:5</button>
-              </div>
-              <button onclick="document.getElementById('vid-input').click()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1">
-                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Replace Video
+              <button type="button" id="vid-export-btn" onclick="exportVideo()" class="xp-btn xp-btn-primary w-full py-2 text-[12px]">
+                <i data-lucide="clapperboard" class="w-4 h-4 text-purple-800"></i>
+                <span>Render &amp; Save Video...</span>
               </button>
             </div>
+          </div>
+        </section>
 
-            <!-- Video Player + Interactive Crop Canvas Overlay -->
-            <div class="relative w-full h-[320px] sm:h-[400px] bg-black rounded-xl overflow-hidden flex items-center justify-center select-none touch-none">
-              <video id="vid-player" playsinline class="max-w-full max-h-full pointer-events-none"></video>
-              <canvas id="vid-crop-overlay" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+        <!-- ================================================================= -->
+        <!-- 3. AUDIO STUDIO TAB                                               -->
+        <!-- ================================================================= -->
+        <section id="tab-audio" class="tab-panel hidden space-y-3">
+          <!-- Audio Dropzone -->
+          <div id="aud-dropzone" class="xp-sunken p-8 text-center cursor-pointer hover:bg-[#FFFFF0]">
+            <input type="file" id="aud-input" accept="audio/*,video/*" class="hidden" />
+            <div class="w-10 h-10 bg-[#ECE9D8] xp-raised flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="volume-2" class="w-5 h-5 text-green-700"></i>
             </div>
+            <p class="font-bold text-[12px] text-black">Click here or drag &amp; drop an Audio or Video File to edit/extract audio</p>
+            <p class="text-[11px] text-[#4A4A4A] mt-1">Supports MP3, WAV, OGG, M4A, FLAC, WEBM &amp; MP4 • Export to 16-bit PCM WAV, MP3, or OGG</p>
+            <div class="mt-3">
+              <button type="button" onclick="event.stopPropagation(); generateSampleAudio()" class="xp-btn">
+                Synthesize Cmaj7 Synth Sample (WAV)
+              </button>
+            </div>
+          </div>
 
-            <!-- Transport & Trim Timeline -->
-            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                  <button id="vid-play-btn" onclick="toggleVideoPlay()" class="w-9 h-9 rounded-xl bg-violet-600 hover:bg-violet-500 text-white flex items-center justify-center transition">
-                    <i data-lucide="play" class="w-4 h-4"></i>
-                  </button>
-                  <span id="vid-time-display" class="text-xs font-mono text-slate-300">00:00.0 / 00:00.0</span>
-                </div>
-                <div class="text-xs text-slate-400">
-                  Trimmed Duration: <span id="vid-trim-duration" class="font-mono text-violet-300 font-medium">0.0s</span>
-                </div>
-              </div>
+          <!-- Audio Workspace -->
+          <div id="aud-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- Left Waveform & Edit Timeline -->
+            <div class="lg:col-span-8 flex flex-col gap-3">
+              <fieldset class="xp-group space-y-2.5">
+                <legend>Sound Recorder / Winamp Waveform Display</legend>
 
-              <!-- Trim Start & End Sliders -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                    <span>Start Time (Trim In)</span>
-                    <span id="vid-start-label" class="font-mono text-slate-200">0.0s</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#D0D0BF]">
+                  <div class="flex items-center gap-2">
+                    <span id="aud-file-title" class="font-bold text-black truncate max-w-[220px]">audio.wav</span>
+                    <span id="aud-sample-rate" class="xp-sunken px-1.5 py-0.5 font-mono-retro text-[#006600]">44.1 kHz</span>
                   </div>
-                  <input type="range" id="vid-trim-start" min="0" max="10" step="0.1" value="0" oninput="handleVideoTrimChange('start')" class="w-full" />
-                </div>
-                <div>
-                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                    <span>End Time (Trim Out)</span>
-                    <span id="vid-end-label" class="font-mono text-slate-200">10.0s</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="normalizeAudio()" class="xp-btn">Normalize Peak</button>
+                    <button type="button" onclick="document.getElementById('aud-input').click()" class="xp-btn">Browse...</button>
                   </div>
-                  <input type="range" id="vid-trim-end" min="0" max="10" step="0.1" value="10" oninput="handleVideoTrimChange('end')" class="w-full" />
                 </div>
-              </div>
+
+                <!-- Retro Oscilloscope Waveform Canvas -->
+                <div class="xp-sunken-dark relative w-full h-40 overflow-hidden select-none touch-none">
+                  <canvas id="aud-waveform-canvas" class="w-full h-full cursor-pointer"></canvas>
+                </div>
+
+                <!-- Transport & Trim Controls -->
+                <div class="xp-raised p-2 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1">
+                      <button type="button" id="aud-play-btn" onclick="toggleAudioPreview()" class="xp-btn px-3 font-bold">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i> <span>Play</span>
+                      </button>
+                      <button type="button" onclick="stopAudioPreview()" class="xp-btn px-2.5">
+                        <i data-lucide="square" class="w-3.5 h-3.5"></i> <span>Stop</span>
+                      </button>
+                      <span id="aud-time-display" class="xp-sunken px-2 py-0.5 font-mono-retro ml-1">00:00.0 / 00:00.0</span>
+                    </div>
+                    <span>Selection: <strong id="aud-sel-duration" class="font-mono-retro text-[#006600]">0.0s</strong></span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#D0D0BF]">
+                    <div>
+                      <div class="flex justify-between mb-0.5">
+                        <span>Trim Start (sec):</span>
+                        <span id="aud-start-label" class="font-mono-retro font-bold">0.00s</span>
+                      </div>
+                      <input type="range" id="aud-trim-start" min="0" max="10" step="0.05" value="0" oninput="handleAudioTrimChange('start')" class="w-full" />
+                    </div>
+                    <div>
+                      <div class="flex justify-between mb-0.5">
+                        <span>Trim End (sec):</span>
+                        <span id="aud-end-label" class="font-mono-retro font-bold">10.00s</span>
+                      </div>
+                      <input type="range" id="aud-trim-end" min="0" max="10" step="0.05" value="10" oninput="handleAudioTrimChange('end')" class="w-full" />
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Audio DSP Effects -->
+              <fieldset class="xp-group space-y-2">
+                <legend>DSP Equalizer, Gain &amp; Envelope Fades</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Volume Gain:</span>
+                      <span id="aud-gain-val" class="font-mono-retro font-bold">100%</span>
+                    </div>
+                    <input type="range" id="aud-gain" min="0" max="300" value="100" oninput="document.getElementById('aud-gain-val').textContent = this.value + '%'; drawAudioWaveform()" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Playback Rate / Pitch:</span>
+                      <span id="aud-rate-val" class="font-mono-retro font-bold">1.00x</span>
+                    </div>
+                    <input type="range" id="aud-rate" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('aud-rate-val').textContent = parseFloat(this.value).toFixed(2) + 'x'" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Fade In (sec):</span>
+                      <span id="aud-fadein-val" class="font-mono-retro font-bold">0.0s</span>
+                    </div>
+                    <input type="range" id="aud-fadein" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadein-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span>Fade Out (sec):</span>
+                      <span id="aud-fadeout-val" class="font-mono-retro font-bold">0.0s</span>
+                    </div>
+                    <input type="range" id="aud-fadeout" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadeout-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
+                  </div>
+                </div>
+                <div class="text-right">
+                  <button type="button" onclick="resetAudioEffects()" class="xp-btn py-0.5 px-2">Reset DSP</button>
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- Right Audio Export Panel -->
+            <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+              <fieldset class="xp-group space-y-3">
+                <legend>Audio Codec &amp; Export Settings</legend>
+
+                <div class="xp-sunken p-2 space-y-1">
+                  <div class="flex justify-between">
+                    <span class="text-[#4A4A4A]">Audio Channels:</span>
+                    <span id="aud-channels" class="font-mono-retro font-bold">Stereo (2)</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#4A4A4A]">Source Size:</span>
+                    <span id="aud-orig-size" class="font-mono-retro">—</span>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="block font-bold">Target Audio Format:</label>
+                  <select id="aud-format" onchange="toggleAudioBitrateUI()" class="xp-select w-full">
+                    <option value="wav">WAV (*.wav) - 16-bit Uncompressed PCM</option>
+                    <option value="mp3">MP3 (*.mp3) - Fraunhofer/Lame MPEG Layer-3</option>
+                    <option value="ogg">OGG (*.ogg) - Ogg Vorbis / Opus Stream</option>
+                  </select>
+                </div>
+
+                <div id="aud-bitrate-group" class="hidden space-y-1">
+                  <label class="block font-bold">MP3 Constant Bitrate (CBR):</label>
+                  <select id="aud-bitrate" class="xp-select w-full">
+                    <option value="128">128 kbps (CD-Radio Standard)</option>
+                    <option value="192" selected>192 kbps (High Fidelity)</option>
+                    <option value="320">320 kbps (Insane Studio Quality)</option>
+                  </select>
+                </div>
+              </fieldset>
+
+              <button type="button" id="aud-export-btn" onclick="exportAudio()" class="xp-btn xp-btn-primary w-full py-2 text-[12px]">
+                <i data-lucide="save" class="w-4 h-4 text-green-800"></i>
+                <span>Encode &amp; Save Audio...</span>
+              </button>
             </div>
           </div>
+        </section>
 
-          <!-- Video Metadata & Filter Controls -->
-          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-4">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Color & Visual Filters</h4>
-              <button onclick="resetVideoFilters()" class="text-xs text-violet-400 hover:text-violet-300">Reset Filters</button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- ================================================================= -->
+        <!-- 4. TEXT & DOCUMENT CONVERTER TAB                                  -->
+        <!-- ================================================================= -->
+        <section id="tab-text" class="tab-panel hidden space-y-3">
+          <!-- Top Conversion Toolbar -->
+          <fieldset class="xp-group flex flex-wrap items-center justify-between gap-3">
+            <legend>Document &amp; Markup Format Translator</legend>
+
+            <div class="flex flex-wrap items-center gap-2">
               <div>
-                <div class="flex justify-between text-[11px] text-slate-300 mb-1">
-                  <span>Brightness</span>
-                  <span id="vid-bright-val" class="font-mono text-slate-400">100%</span>
-                </div>
-                <input type="range" id="vid-brightness" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
+                <label class="block text-[10px] mb-0.5">Source Format:</label>
+                <select id="txt-in-fmt" onchange="convertTextContent()" class="xp-select">
+                  <option value="markdown">Markdown (*.md)</option>
+                  <option value="html">HTML Document (*.html)</option>
+                  <option value="json">JSON Data (*.json)</option>
+                  <option value="csv">CSV Spreadsheet (*.csv)</option>
+                  <option value="yaml">YAML Config (*.yaml)</option>
+                  <option value="xml">XML Markup (*.xml)</option>
+                  <option value="plain">Plain Text (*.txt)</option>
+                  <option value="base64">Base64 ASCII String</option>
+                </select>
               </div>
+
+              <button type="button" onclick="swapTextFormats()" title="Swap Input & Output" class="xp-btn mt-3.5 px-2.5">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+              </button>
+
               <div>
-                <div class="flex justify-between text-[11px] text-slate-300 mb-1">
-                  <span>Contrast</span>
-                  <span id="vid-contrast-val" class="font-mono text-slate-400">100%</span>
-                </div>
-                <input type="range" id="vid-contrast" min="50" max="150" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] text-slate-300 mb-1">
-                  <span>Saturation</span>
-                  <span id="vid-sat-val" class="font-mono text-slate-400">100%</span>
-                </div>
-                <input type="range" id="vid-saturation" min="0" max="200" value="100" oninput="applyVideoPreviewFilters()" class="w-full" />
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] text-slate-300 mb-1">
-                  <span>Grayscale</span>
-                  <span id="vid-gray-val" class="font-mono text-slate-400">0%</span>
-                </div>
-                <input type="range" id="vid-grayscale" min="0" max="100" value="0" oninput="applyVideoPreviewFilters()" class="w-full" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Video Export Panel -->
-        <div class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-              <i data-lucide="settings-2" class="w-4 h-4 text-violet-400"></i> Video Output Settings
-            </h3>
-
-            <!-- Source Info -->
-            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
-              <div class="flex justify-between">
-                <span class="text-slate-400">Original Resolution:</span>
-                <span id="vid-orig-res" class="font-mono text-slate-200">—</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Cropped Region:</span>
-                <span id="vid-crop-res" class="font-mono text-violet-300">—</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Original Size:</span>
-                <span id="vid-orig-size" class="font-mono text-slate-200">—</span>
+                <label class="block text-[10px] mb-0.5">Target Format:</label>
+                <select id="txt-out-fmt" onchange="convertTextContent()" class="xp-select">
+                  <option value="html">HTML Document (*.html)</option>
+                  <option value="markdown">Markdown (*.md)</option>
+                  <option value="json">JSON Data (*.json)</option>
+                  <option value="csv">CSV Spreadsheet (*.csv)</option>
+                  <option value="yaml">YAML Config (*.yaml)</option>
+                  <option value="xml">XML Markup (*.xml)</option>
+                  <option value="plain">Plain Text (*.txt)</option>
+                  <option value="base64">Base64 ASCII String</option>
+                  <option value="pdf">Acrobat PDF (*.pdf)</option>
+                </select>
               </div>
             </div>
 
-            <!-- Output Format -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-300">Target Container / Format</label>
-              <select id="vid-format" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-violet-500 focus:outline-none">
-                <option value="webm">WEBM (.webm) — VP9/VP8 Fast Browser Encode</option>
-                <option value="mp4">MP4 (.mp4) — Universal Compatibility</option>
-                <option value="gif">Animated GIF (.gif) — Looping Frame Export</option>
-              </select>
+            <div class="flex flex-wrap items-center gap-1.5 mt-3">
+              <input type="file" id="txt-file-input" accept=".txt,.md,.html,.json,.csv,.yaml,.yml,.xml" class="hidden" onchange="handleTextFileUpload(event)" />
+              <button type="button" onclick="document.getElementById('txt-file-input').click()" class="xp-btn">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-700"></i> <span>Load File...</span>
+              </button>
+              <button type="button" onclick="loadTextSample()" class="xp-btn">Insert Sample</button>
             </div>
+          </fieldset>
 
-            <!-- Output Resolution -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-300">Output Resolution / Scale</label>
-              <select id="vid-res-preset" onchange="toggleCustomVideoRes()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-violet-500 focus:outline-none">
-                <option value="original">Original Cropped Size (100%)</option>
-                <option value="1080">1080p Full HD (1920px max)</option>
-                <option value="720">720p HD (1280px max)</option>
-                <option value="480">480p SD (854px max)</option>
-                <option value="360">360p Compact (640px max)</option>
-                <option value="custom">Custom Width × Height</option>
-              </select>
-              <div id="vid-custom-res-inputs" class="hidden grid grid-cols-2 gap-2 pt-1.5">
-                <input type="number" id="vid-custom-w" placeholder="Width (px)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white" />
-                <input type="number" id="vid-custom-h" placeholder="Height (px)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white" />
-              </div>
-            </div>
-
-            <!-- Playback Speed -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-300">Playback Speed</label>
-              <div class="grid grid-cols-4 gap-1.5">
-                <button type="button" onclick="setVideoSpeed(0.5)" data-vspeed="0.5" class="vid-speed-btn py-1.5 rounded-lg bg-slate-800 text-xs font-mono text-slate-300 hover:bg-slate-700">0.5x</button>
-                <button type="button" onclick="setVideoSpeed(1)" data-vspeed="1" class="vid-speed-btn py-1.5 rounded-lg bg-violet-600 text-xs font-mono text-white">1.0x</button>
-                <button type="button" onclick="setVideoSpeed(1.5)" data-vspeed="1.5" class="vid-speed-btn py-1.5 rounded-lg bg-slate-800 text-xs font-mono text-slate-300 hover:bg-slate-700">1.5x</button>
-                <button type="button" onclick="setVideoSpeed(2)" data-vspeed="2" class="vid-speed-btn py-1.5 rounded-lg bg-slate-800 text-xs font-mono text-slate-300 hover:bg-slate-700">2.0x</button>
-              </div>
-            </div>
-
-            <!-- Mute Toggle -->
-            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
-              <span class="text-xs font-medium text-slate-300">Mute Audio Track</span>
-              <input type="checkbox" id="vid-mute" class="rounded bg-slate-900 border-slate-700 text-violet-500 focus:ring-0" />
-            </label>
-
-            <!-- Export Progress Bar -->
-            <div id="vid-progress-box" class="hidden space-y-1.5 bg-slate-950 border border-violet-500/30 rounded-xl p-3">
-              <div class="flex justify-between text-xs">
-                <span id="vid-progress-label" class="text-violet-300 font-medium">Rendering frames...</span>
-                <span id="vid-progress-pct" class="font-mono text-white">0%</span>
-              </div>
-              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div id="vid-progress-bar" class="h-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-all duration-150" style="width: 0%"></div>
-              </div>
-            </div>
-          </div>
-
-          <button id="vid-export-btn" onclick="exportVideo()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-            <i data-lucide="clapperboard" class="w-4 h-4"></i>
-            <span>Render & Download Video</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- 3. AUDIO STUDIO TAB                                                 -->
-    <!-- =================================================================== -->
-    <section id="tab-audio" class="tab-panel hidden space-y-6">
-      <!-- Audio Dropzone -->
-      <div id="aud-dropzone" class="relative border-2 border-dashed border-slate-700 hover:border-emerald-500/70 bg-slate-900/50 hover:bg-slate-900/80 rounded-2xl p-8 text-center transition-all cursor-pointer group">
-        <input type="file" id="aud-input" accept="audio/*,video/*" class="hidden" />
-        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-          <i data-lucide="music" class="w-6 h-6 text-emerald-400"></i>
-        </div>
-        <h2 class="text-base font-semibold text-white">Drop an audio or video file to extract/edit audio</h2>
-        <p class="text-xs text-slate-400 mt-1">Supports MP3, WAV, OGG, M4A, FLAC, WEBM & MP4 (Audio Extraction) • Convert to WAV, MP3, or OGG</p>
-        <div class="mt-4 flex justify-center gap-2">
-          <button type="button" onclick="event.stopPropagation(); generateSampleAudio()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition">
-            Generate Synth Chord Sample
-          </button>
-        </div>
-      </div>
-
-      <!-- Audio Workspace -->
-      <div id="aud-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Waveform & Edit Timeline -->
-        <div class="lg:col-span-8 flex flex-col gap-4">
-          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-              <div class="flex items-center gap-2">
-                <span id="aud-file-title" class="text-sm font-semibold text-white truncate max-w-[240px]">audio.wav</span>
-                <span id="aud-sample-rate" class="px-2 py-0.5 rounded bg-slate-800 text-[11px] font-mono text-emerald-300">44.1 kHz</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="normalizeAudio()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-medium text-emerald-300 flex items-center gap-1">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Normalize Peak
-                </button>
-                <button onclick="document.getElementById('aud-input').click()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1">
-                  <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Replace
-                </button>
-              </div>
-            </div>
-
-            <!-- Interactive Waveform Canvas -->
-            <div class="relative w-full h-44 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden select-none touch-none">
-              <canvas id="aud-waveform-canvas" class="w-full h-full cursor-pointer"></canvas>
-            </div>
-
-            <!-- Transport & Trim Controls -->
-            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-3">
+          <!-- Side-by-Side Notepad Editors -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <!-- Input Pane -->
+            <fieldset class="xp-group flex flex-col gap-2">
+              <legend>Source Input Buffer</legend>
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <button id="aud-play-btn" onclick="toggleAudioPreview()" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition">
-                    <i data-lucide="play" class="w-4 h-4"></i>
+                <span class="text-[10px] text-[#4A4A4A]">Type or paste raw source text below:</span>
+                <button type="button" onclick="document.getElementById('txt-input-area').value = ''; convertTextContent()" class="xp-btn py-0.5 px-2">Clear</button>
+              </div>
+              <textarea id="txt-input-area" oninput="convertTextContent()" rows="15" placeholder="Enter Markdown, HTML, JSON, CSV, YAML, XML, or plain text..." class="xp-sunken w-full flex-1 p-2 font-mono-retro text-[12px] text-black focus:outline-none resize-none"># Welcome to OmniConvert Studio 2003
+
+Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, and **PDF** directly inside your browser!
+
+- Zero server uploads (100% local)
+- Classic Windows XP / Y2K desktop interface
+- Ready for static hosting on GitHub Pages</textarea>
+              <div class="xp-sunken px-2 py-0.5 font-mono-retro text-[10px] text-[#4A4A4A]">
+                <span id="txt-in-stats">0 chars • 0 words • 0 lines</span>
+              </div>
+            </fieldset>
+
+            <!-- Output Pane -->
+            <fieldset class="xp-group flex flex-col gap-2">
+              <legend>Converted Output Buffer</legend>
+              <div class="flex items-center justify-between gap-1">
+                <button type="button" id="txt-preview-toggle" onclick="toggleHtmlLivePreview()" class="hidden xp-btn py-0.5 px-2">
+                  Toggle Internet Explorer HTML Preview
+                </button>
+                <div class="flex items-center gap-1 ml-auto">
+                  <button type="button" onclick="copyConvertedText()" class="xp-btn py-0.5 px-2">
+                    <i data-lucide="copy" class="w-3 h-3"></i> <span>Copy</span>
                   </button>
-                  <button onclick="stopAudioPreview()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-                    <i data-lucide="square" class="w-4 h-4"></i>
+                  <button type="button" onclick="downloadConvertedText()" class="xp-btn xp-btn-primary py-0.5 px-2.5">
+                    <i data-lucide="save" class="w-3 h-3"></i> <span>Save File...</span>
                   </button>
-                  <span id="aud-time-display" class="text-xs font-mono text-slate-300 ml-1">00:00.0 / 00:00.0</span>
                 </div>
-                <span class="text-xs text-slate-400">Selection: <strong id="aud-sel-duration" class="font-mono text-emerald-300">0.0s</strong></span>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                    <span>Trim Start</span>
-                    <span id="aud-start-label" class="font-mono text-slate-200">0.00s</span>
-                  </div>
-                  <input type="range" id="aud-trim-start" min="0" max="10" step="0.05" value="0" oninput="handleAudioTrimChange('start')" class="w-full" />
-                </div>
-                <div>
-                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                    <span>Trim End</span>
-                    <span id="aud-end-label" class="font-mono text-slate-200">10.00s</span>
-                  </div>
-                  <input type="range" id="aud-trim-end" min="0" max="10" step="0.05" value="10" oninput="handleAudioTrimChange('end')" class="w-full" />
-                </div>
-              </div>
-            </div>
-          </div>
+              <textarea id="txt-output-area" readonly rows="15" class="xp-sunken w-full flex-1 p-2 font-mono-retro text-[12px] text-[#000080] bg-[#F8F8F8] focus:outline-none resize-none"></textarea>
+              <div id="txt-html-preview" class="hidden xp-sunken w-full h-[310px] overflow-y-auto p-3 bg-white text-black prose prose-sm max-w-none"></div>
 
-          <!-- Audio DSP Effects (Gain, Fades, Pitch/Speed) -->
-          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-4">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Audio Effects & Mastering</h4>
-              <button onclick="resetAudioEffects()" class="text-xs text-emerald-400 hover:text-emerald-300">Reset Effects</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <div class="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Volume Gain</span>
-                  <span id="aud-gain-val" class="font-mono text-emerald-400">100%</span>
-                </div>
-                <input type="range" id="aud-gain" min="0" max="300" value="100" oninput="document.getElementById('aud-gain-val').textContent = this.value + '%'; drawAudioWaveform()" class="w-full" />
+              <div class="xp-sunken px-2 py-0.5 flex items-center justify-between font-mono-retro text-[10px]">
+                <span id="txt-out-stats" class="text-[#4A4A4A]">0 chars • 0 words • 0 lines</span>
+                <span id="txt-status-badge" class="font-bold text-[#008000]">OK - Valid</span>
               </div>
-              <div>
-                <div class="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Speed / Pitch Rate</span>
-                  <span id="aud-rate-val" class="font-mono text-emerald-400">1.00x</span>
-                </div>
-                <input type="range" id="aud-rate" min="0.5" max="2.0" step="0.05" value="1.0" oninput="document.getElementById('aud-rate-val').textContent = parseFloat(this.value).toFixed(2) + 'x'" class="w-full" />
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Fade In Duration</span>
-                  <span id="aud-fadein-val" class="font-mono text-emerald-400">0.0s</span>
-                </div>
-                <input type="range" id="aud-fadein" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadein-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Fade Out Duration</span>
-                  <span id="aud-fadeout-val" class="font-mono text-emerald-400">0.0s</span>
-                </div>
-                <input type="range" id="aud-fadeout" min="0" max="10" step="0.1" value="0" oninput="document.getElementById('aud-fadeout-val').textContent = parseFloat(this.value).toFixed(1) + 's'; drawAudioWaveform()" class="w-full" />
-              </div>
-            </div>
+            </fieldset>
           </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 5. Classic Recessed Status Bar -->
+    <div class="bg-[#ECE9D8] border-t border-[#ACA899] px-2 py-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="xp-sunken px-2 py-0.5 flex-1 min-w-[180px] truncate" id="status-bar-msg">
+        Ready — Select a tab above to convert or edit Image, Video, Audio, or Document files.
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="xp-sunken px-2 py-0.5 hidden sm:block text-[#003399] font-bold">
+          100% Client-Side • GitHub Pages Ready
         </div>
-
-        <!-- Right Audio Export Panel -->
-        <div class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-5">
-          <div class="space-y-4">
-            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-              <i data-lucide="disc" class="w-4 h-4 text-emerald-400"></i> Audio Export Settings
-            </h3>
-
-            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
-              <div class="flex justify-between">
-                <span class="text-slate-400">Channels:</span>
-                <span id="aud-channels" class="font-mono text-slate-200">Stereo (2)</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Original Size:</span>
-                <span id="aud-orig-size" class="font-mono text-slate-200">—</span>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <label class="block text-xs font-medium text-slate-300">Target Audio Format</label>
-              <select id="aud-format" onchange="toggleAudioBitrateUI()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-emerald-500 focus:outline-none">
-                <option value="wav">WAV (.wav) — Lossless 16-bit PCM</option>
-                <option value="mp3">MP3 (.mp3) — Universal Compressed</option>
-                <option value="ogg">OGG / WEBM (.ogg) — Opus Web Audio</option>
-              </select>
-            </div>
-
-            <div id="aud-bitrate-group" class="hidden space-y-1.5">
-              <label class="block text-xs font-medium text-slate-300">MP3 Bitrate</label>
-              <select id="aud-bitrate" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-emerald-500 focus:outline-none">
-                <option value="128">128 kbps (Standard)</option>
-                <option value="192" selected>192 kbps (High Quality)</option>
-                <option value="320">320 kbps (Studio Extreme)</option>
-              </select>
-            </div>
-          </div>
-
-          <button id="aud-export-btn" onclick="exportAudio()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Render & Download Audio</span>
-          </button>
+        <div class="xp-sunken px-2 py-0.5 font-mono-retro" id="retro-clock">
+          12:00 PM
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- 4. TEXT & DOCUMENT CONVERTER TAB                                    -->
-    <!-- =================================================================== -->
-    <section id="tab-text" class="tab-panel hidden space-y-6">
-      <!-- Top Conversion Toolbar -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Input Format</label>
-            <select id="txt-in-fmt" onchange="convertTextContent()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-amber-500 focus:outline-none">
-              <option value="markdown">Markdown (.md)</option>
-              <option value="html">HTML (.html)</option>
-              <option value="json">JSON (.json)</option>
-              <option value="csv">CSV (.csv)</option>
-              <option value="yaml">YAML (.yaml)</option>
-              <option value="xml">XML (.xml)</option>
-              <option value="plain">Plain Text (.txt)</option>
-              <option value="base64">Base64 Encoded</option>
-            </select>
+  <!-- Classic About / System Info Modal Dialog -->
+  <div id="about-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="xp-window w-full max-w-md">
+      <div class="xp-titlebar">
+        <span class="font-bold text-[12px]">About OmniConvert Studio 2003</span>
+        <button type="button" onclick="toggleAboutDialog(false)" class="xp-win-btn xp-win-btn-close">X</button>
+      </div>
+      <div class="p-4 bg-[#ECE9D8] space-y-3 text-[11px]">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 bg-blue-700 border-2 border-white flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-6 h-6 text-amber-300"></i>
           </div>
-
-          <button onclick="swapTextFormats()" title="Swap Input & Output" class="mt-4 p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-          </button>
-
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Target Format</label>
-            <select id="txt-out-fmt" onchange="convertTextContent()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-amber-500 focus:outline-none">
-              <option value="html">HTML (.html)</option>
-              <option value="markdown">Markdown (.md)</option>
-              <option value="json">JSON (.json)</option>
-              <option value="csv">CSV (.csv)</option>
-              <option value="yaml">YAML (.yaml)</option>
-              <option value="xml">XML (.xml)</option>
-              <option value="plain">Plain Text (.txt)</option>
-              <option value="base64">Base64 Encoded</option>
-              <option value="pdf">PDF Document (.pdf)</option>
-            </select>
+          <div class="space-y-1">
+            <div class="font-bold text-[13px]">OmniConvert Studio 2003 (Build 2600.xpclient)</div>
+            <p>Universal Zero-Backend Media &amp; Document Conversion Utility.</p>
+            <p class="text-[#4A4A4A]">All video rendering, audio DSP, image cropping, and document translation run 100% locally inside your web browser with zero server uploads.</p>
           </div>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="file" id="txt-file-input" accept=".txt,.md,.html,.json,.csv,.yaml,.yml,.xml" class="hidden" onchange="handleTextFileUpload(event)" />
-          <button onclick="document.getElementById('txt-file-input').click()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
-            <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i> Upload File
-          </button>
-          <button onclick="loadTextSample()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
-            Load Sample
-          </button>
+        <div class="xp-sunken p-2 font-mono-retro text-[10px] space-y-0.5">
+          <div>• Image Engine: HTML5 2D Canvas + Custom BMP/ICO Encoders</div>
+          <div>• Video Engine: MediaRecorder Stream + Pure-JS GIF89a LZW</div>
+          <div>• Audio Engine: Web Audio API OfflineContext + LameJS MP3</div>
+          <div>• Docs Engine : Marked, Turndown, js-yaml &amp; jsPDF</div>
+        </div>
+        <div class="text-right">
+          <button type="button" onclick="toggleAboutDialog(false)" class="xp-btn xp-btn-primary px-6">OK</button>
         </div>
       </div>
-
-      <!-- Side-by-Side Editors -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Input Pane -->
-        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Source Input</span>
-            <button onclick="document.getElementById('txt-input-area').value = ''; convertTextContent()" class="text-xs text-slate-400 hover:text-slate-200">Clear</button>
-          </div>
-          <textarea id="txt-input-area" oninput="convertTextContent()" rows="15" placeholder="Type, paste, or upload your text, Markdown, JSON, CSV, YAML, XML, or HTML here..." class="w-full flex-1 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono text-slate-100 focus:border-amber-500 focus:outline-none resize-none"># Welcome to OmniConvert Studio
-
-Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**, and **PDF** directly in your browser.
-
-- Zero server uploads
-- Instant live parsing
-- Works offline on GitHub Pages</textarea>
-          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
-            <span id="txt-in-stats">0 chars • 0 words • 0 lines</span>
-          </div>
-        </div>
-
-        <!-- Output Pane -->
-        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Converted Output</span>
-              <button id="txt-preview-toggle" onclick="toggleHtmlLivePreview()" class="hidden px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-medium">
-                Toggle Rendered Preview
-              </button>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="copyConvertedText()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 flex items-center gap-1 transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
-              </button>
-              <button onclick="downloadConvertedText()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white flex items-center gap-1 transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
-              </button>
-            </div>
-          </div>
-
-          <textarea id="txt-output-area" readonly rows="15" class="w-full flex-1 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono text-emerald-300 focus:outline-none resize-none"></textarea>
-          <div id="txt-html-preview" class="hidden w-full h-[330px] overflow-y-auto p-4 rounded-xl bg-white text-slate-900 prose prose-sm max-w-none"></div>
-
-          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
-            <span id="txt-out-stats">0 chars • 0 words • 0 lines</span>
-            <span id="txt-status-badge" class="text-emerald-400">Valid</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-slate-800/80 py-4 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
-    OmniConvert Studio • Built with HTML5 Canvas, Web Audio API, LameJS & jsPDF • Runs 100% locally in your browser.
-  </footer>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- APPLICATION JAVASCRIPT                                                -->
@@ -810,27 +1187,56 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     // Initialize Lucide icons
     lucide.createIcons();
 
+    // Update classic system tray clock
+    function updateRetroClock() {
+      const now = new Date();
+      document.getElementById('retro-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    updateRetroClock();
+    setInterval(updateRetroClock, 15000);
+
+    // Classic Menu Bar Dropdown Logic
+    function toggleMenu(id) {
+      const target = document.getElementById(id);
+      const isHidden = target.classList.contains('hidden');
+      closeMenus();
+      if (isHidden) target.classList.remove('hidden');
+    }
+    function closeMenus() {
+      document.querySelectorAll('.xp-dropdown').forEach(d => d.classList.add('hidden'));
+    }
+    window.addEventListener('click', e => {
+      if (!e.target.closest('.xp-menu-item')) closeMenus();
+    });
+
+    function toggleAboutDialog(show) {
+      document.getElementById('about-modal').classList.toggle('hidden', !show);
+    }
+
+    function toggleWindowMaximize() {
+      const win = document.getElementById('main-app-window');
+      win.classList.toggle('max-w-6xl');
+      win.classList.toggle('max-w-full');
+      if (imgState.image) renderImageCropCanvas();
+      if (vidState.loaded) renderVideoCropOverlay();
+      if (audState.buffer) drawAudioWaveform();
+    }
+
     // -----------------------------------------------------------------------
-    // UTILITY HELPERS (Toasts, Formatting, Clipboard)
+    // UTILITY HELPERS (Retro Balloon Toasts, Formatting, Tab Switching)
     // -----------------------------------------------------------------------
     function showToast(message, type = 'info') {
+      document.getElementById('status-bar-msg').textContent = message;
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 border-slate-700 text-white',
-        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
-        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200'
-      };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-      toast.textContent = message;
+      const iconColor = type === 'error' ? 'text-red-700' : (type === 'success' ? 'text-green-700' : 'text-blue-700');
+      toast.className = 'pointer-events-auto bg-[#FFFFE1] border border-black shadow-[3px_3px_0px_rgba(0,0,0,0.4)] px-3 py-2 text-[11px] text-black flex items-center gap-2 transition-opacity duration-200';
+      toast.innerHTML = `<span class="font-bold ${iconColor}">[i]</span><span>${message}</span>`;
       container.appendChild(toast);
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
       setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
     }
 
     function formatBytes(bytes) {
@@ -852,13 +1258,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('border-indigo-500', 'text-white');
-        btn.classList.add('border-transparent', 'text-slate-400');
-      });
-      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-      activeBtn.classList.remove('border-transparent', 'text-slate-400');
-      activeBtn.classList.add('border-indigo-500', 'text-white');
+      document.querySelectorAll('.xp-tab').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-btn-${tabName}`).classList.add('active');
 
       if (tabName === 'image' && imgState.image) renderImageCropCanvas();
       if (tabName === 'video' && vidState.loaded) renderVideoCropOverlay();
@@ -873,10 +1274,10 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       fileName: 'image.png',
       origSize: 0,
       origType: '',
-      crop: { x: 0, y: 0, w: 100, h: 100 }, // in natural image pixels
-      aspectRatio: null, // null for free, or numeric w/h
+      crop: { x: 0, y: 0, w: 100, h: 100 },
+      aspectRatio: null,
       lockOutputRatio: true,
-      dragMode: null, // 'move', 'nw', 'ne', 'sw', 'se', 'new'
+      dragMode: null,
       dragStart: { x: 0, y: 0 },
       cropStart: { x: 0, y: 0, w: 0, h: 0 },
       displayScale: 1
@@ -886,11 +1287,11 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     const imgInput = document.getElementById('img-input');
 
     imgDropzone.addEventListener('click', () => imgInput.click());
-    imgDropzone.addEventListener('dragover', e => { e.preventDefault(); imgDropzone.classList.add('border-indigo-500'); });
-    imgDropzone.addEventListener('dragleave', () => imgDropzone.classList.remove('border-indigo-500'));
+    imgDropzone.addEventListener('dragover', e => { e.preventDefault(); imgDropzone.style.backgroundColor = '#FFFFE1'; });
+    imgDropzone.addEventListener('dragleave', () => { imgDropzone.style.backgroundColor = ''; });
     imgDropzone.addEventListener('drop', e => {
       e.preventDefault();
-      imgDropzone.classList.remove('border-indigo-500');
+      imgDropzone.style.backgroundColor = '';
       if (e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
     });
     imgInput.addEventListener('change', e => {
@@ -899,7 +1300,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
     function handleImageFile(file) {
       if (!file.type.startsWith('image/')) {
-        showToast('Please select a valid image file.', 'error');
+        showToast('Error: Selected file is not a valid image.', 'error');
         return;
       }
       const reader = new FileReader();
@@ -924,7 +1325,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
           renderImageCropCanvas();
           updateImageEstimate();
-          showToast('Image loaded into studio!', 'success');
+          showToast(`Loaded image: ${file.name}`, 'success');
         };
         img.src = ev.target.result;
       };
@@ -937,27 +1338,32 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       c.height = 720;
       const ctx = c.getContext('2d');
       const grad = ctx.createLinearGradient(0, 0, 1280, 720);
-      grad.addColorStop(0, '#312e81');
-      grad.addColorStop(0.5, '#6d28d9');
-      grad.addColorStop(1, '#059669');
+      grad.addColorStop(0, '#0054E3');
+      grad.addColorStop(0.5, '#3A6EA5');
+      grad.addColorStop(1, '#28A745');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1280, 720);
 
-      // Decorative geometric circles
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.beginPath(); ctx.arc(320, 360, 220, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(960, 360, 180, 0, Math.PI * 2); ctx.fill();
+      // Classic retro grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 1280; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 720); ctx.stroke();
+      }
+      for (let y = 0; y < 720; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1280, y); ctx.stroke();
+      }
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 54px Inter, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 48px Tahoma, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('OmniConvert Studio Sample', 640, 345);
-      ctx.font = '26px Inter, sans-serif';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('1280 × 720 HD • Drag corners to crop or resize below', 640, 405);
+      ctx.fillText('OmniConvert Studio 2003 Bitmap', 640, 345);
+      ctx.font = '24px Tahoma, sans-serif';
+      ctx.fillStyle = '#FFFFE1';
+      ctx.fillText('1280 × 720 HD • Drag corners to crop or resize on the right', 640, 400);
 
       c.toBlob(blob => {
-        const file = new File([blob], 'sample-artwork.png', { type: 'image/png' });
+        const file = new File([blob], 'sample-bliss-grid.png', { type: 'image/png' });
         handleImageFile(file);
       }, 'image/png');
     }
@@ -967,8 +1373,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       if (!img) return;
       const canvas = document.getElementById('img-crop-canvas');
       const container = document.getElementById('img-canvas-container');
-      const maxW = container.clientWidth - 24;
-      const maxH = container.clientHeight - 24;
+      const maxW = container.clientWidth - 20;
+      const maxH = container.clientHeight - 20;
 
       const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
       imgState.displayScale = scale;
@@ -980,48 +1386,39 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      // Dim outside crop area
       const cx = imgState.crop.x * scale;
       const cy = imgState.crop.y * scale;
       const cw = imgState.crop.w * scale;
       const ch = imgState.crop.h * scale;
 
-      ctx.fillStyle = 'rgba(7, 11, 20, 0.65)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
       ctx.fillRect(0, 0, canvas.width, cy);
       ctx.fillRect(0, cy + ch, canvas.width, canvas.height - (cy + ch));
       ctx.fillRect(0, cy, cx, ch);
       ctx.fillRect(cx + cw, cy, canvas.width - (cx + cw), ch);
 
-      // Crop border & rule-of-thirds grid
-      ctx.strokeStyle = '#818cf8';
-      ctx.lineWidth = 2;
+      // Classic dashed marching-ants selection rectangle
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(cx, cy, cw, ch);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#000000';
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.setLineDash([]);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx + cw / 3, cy); ctx.lineTo(cx + cw / 3, cy + ch);
-      ctx.moveTo(cx + (2 * cw) / 3, cy); ctx.lineTo(cx + (2 * cw) / 3, cy + ch);
-      ctx.moveTo(cx, cy + ch / 3); ctx.lineTo(cx + cw, cy + ch / 3);
-      ctx.moveTo(cx, cy + (2 * ch) / 3); ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
-      ctx.stroke();
-
-      // Corner handles
+      // Square Y2K corner handles
       const handles = [
         [cx, cy], [cx + cw, cy], [cx, cy + ch], [cx + cw, cy + ch]
       ];
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#4f46e5';
-      ctx.lineWidth = 2;
       handles.forEach(([hx, hy]) => {
-        ctx.beginPath();
-        ctx.arc(hx, hy, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(hx - 4, hy - 4, 8, 8);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(hx - 4, hy - 4, 8, 8);
       });
     }
 
-    // Pointer interactions for Image Crop Canvas
     const imgCropCanvas = document.getElementById('img-crop-canvas');
     function getCanvasPointerPos(canvas, e) {
       const rect = canvas.getBoundingClientRect();
@@ -1137,15 +1534,9 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     }
 
     function setImageCropRatio(ratioStr) {
-      document.querySelectorAll('.img-ratio-btn').forEach(b => {
-        b.classList.remove('bg-indigo-600', 'text-white');
-        b.classList.add('bg-slate-800', 'text-slate-300');
-      });
+      document.querySelectorAll('.img-ratio-btn').forEach(b => b.classList.remove('xp-btn-active'));
       const active = document.querySelector(`.img-ratio-btn[data-ratio="${ratioStr}"]`);
-      if (active) {
-        active.classList.remove('bg-slate-800', 'text-slate-300');
-        active.classList.add('bg-indigo-600', 'text-white');
-      }
+      if (active) active.classList.add('xp-btn-active');
 
       if (ratioStr === 'free') {
         imgState.aspectRatio = null;
@@ -1191,8 +1582,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       imgState.lockOutputRatio = !imgState.lockOutputRatio;
       const btn = document.getElementById('img-lock-ratio-btn');
       btn.innerHTML = imgState.lockOutputRatio
-        ? `<i data-lucide="lock" class="w-3.5 h-3.5"></i> <span>Locked</span>`
-        : `<i data-lucide="unlock" class="w-3.5 h-3.5"></i> <span>Unlocked</span>`;
+        ? `<i data-lucide="lock" class="w-3 h-3"></i> <span>Locked</span>`
+        : `<i data-lucide="unlock" class="w-3 h-3"></i> <span>Unlocked</span>`;
       lucide.createIcons();
     }
 
@@ -1293,9 +1684,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       if (fmt === 'image/bmp') {
         const blob = canvasToBMPBlob(canvas);
         triggerDownload(blob, `${baseName}-edited.bmp`);
-        showToast('Exported BMP image!', 'success');
+        showToast('Saved 24-bit Windows BMP file!', 'success');
       } else if (fmt === 'image/x-icon') {
-        // Resize cleanly to max 256x256 PNG wrapped in ICO header
         const icoCanvas = document.createElement('canvas');
         icoCanvas.width = Math.min(256, canvas.width);
         icoCanvas.height = Math.min(256, canvas.height);
@@ -1303,12 +1693,12 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         icoCanvas.toBlob(async pngBlob => {
           const icoBlob = await pngBlobToIcoBlob(pngBlob, icoCanvas.width, icoCanvas.height);
           triggerDownload(icoBlob, `${baseName}.ico`);
-          showToast('Exported ICO icon!', 'success');
+          showToast('Saved Windows ICO file!', 'success');
         }, 'image/png');
       } else {
         canvas.toBlob(blob => {
           triggerDownload(blob, `${baseName}-edited.${ext}`);
-          showToast(`Exported ${ext.toUpperCase()} image!`, 'success');
+          showToast(`Saved ${ext.toUpperCase()} image file!`, 'success');
         }, fmt, quality);
       }
     }
@@ -1323,7 +1713,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       const buffer = new ArrayBuffer(fileSize);
       const view = new DataView(buffer);
 
-      view.setUint16(0, 0x4D42, true); // 'BM'
+      view.setUint16(0, 0x4D42, true);
       view.setUint32(2, fileSize, true);
       view.setUint32(10, 54, true);
       view.setUint32(14, 40, true);
@@ -1337,9 +1727,9 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       for (let y = h - 1; y >= 0; y--) {
         for (let x = 0; x < w; x++) {
           const idx = (y * w + x) * 4;
-          view.setUint8(offset++, imgData[idx + 2]); // B
-          view.setUint8(offset++, imgData[idx + 1]); // G
-          view.setUint8(offset++, imgData[idx]);     // R
+          view.setUint8(offset++, imgData[idx + 2]);
+          view.setUint8(offset++, imgData[idx + 1]);
+          view.setUint8(offset++, imgData[idx]);
         }
         while ((offset - 54) % rowSize !== 0) view.setUint8(offset++, 0);
       }
@@ -1351,17 +1741,17 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
       const header = new ArrayBuffer(22);
       const view = new DataView(header);
-      view.setUint16(0, 0, true); // Reserved
-      view.setUint16(2, 1, true); // Type 1 = ICO
-      view.setUint16(4, 1, true); // 1 image
+      view.setUint16(0, 0, true);
+      view.setUint16(2, 1, true);
+      view.setUint16(4, 1, true);
       view.setUint8(6, width >= 256 ? 0 : width);
       view.setUint8(7, height >= 256 ? 0 : height);
       view.setUint8(8, 0);
       view.setUint8(9, 0);
-      view.setUint16(10, 1, true); // Color planes
-      view.setUint16(12, 32, true); // Bits per pixel
+      view.setUint16(10, 1, true);
+      view.setUint16(12, 32, true);
       view.setUint32(14, pngBytes.length, true);
-      view.setUint32(18, 22, true); // Offset
+      view.setUint32(18, 22, true);
       return new Blob([header, pngBytes], { type: 'image/x-icon' });
     }
 
@@ -1389,7 +1779,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       trimStart: 0,
       trimEnd: 0,
       speed: 1,
-      crop: { x: 0, y: 0, w: 100, h: 100 }, // normalized 0..1
+      crop: { x: 0, y: 0, w: 1, h: 1 },
       cropMode: 'full',
       cropAspect: null,
       dragging: false,
@@ -1403,11 +1793,11 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     const vidOverlay = document.getElementById('vid-crop-overlay');
 
     vidDropzone.addEventListener('click', () => vidInput.click());
-    vidDropzone.addEventListener('dragover', e => { e.preventDefault(); vidDropzone.classList.add('border-violet-500'); });
-    vidDropzone.addEventListener('dragleave', () => vidDropzone.classList.remove('border-violet-500'));
+    vidDropzone.addEventListener('dragover', e => { e.preventDefault(); vidDropzone.style.backgroundColor = '#FFFFE1'; });
+    vidDropzone.addEventListener('dragleave', () => { vidDropzone.style.backgroundColor = ''; });
     vidDropzone.addEventListener('drop', e => {
       e.preventDefault();
-      vidDropzone.classList.remove('border-violet-500');
+      vidDropzone.style.backgroundColor = '';
       if (e.dataTransfer.files[0]) handleVideoFile(e.dataTransfer.files[0]);
     });
     vidInput.addEventListener('change', e => {
@@ -1416,7 +1806,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
     function handleVideoFile(file) {
       if (!file.type.startsWith('video/')) {
-        showToast('Please select a valid video file.', 'error');
+        showToast('Error: Selected file is not a valid video.', 'error');
         return;
       }
       const url = URL.createObjectURL(file);
@@ -1448,13 +1838,12 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         updateVideoTrimUI();
         updateVideoCropMeta();
         renderVideoCropOverlay();
-        showToast('Video loaded into Video Studio!', 'success');
+        showToast(`Loaded video stream: ${file.name}`, 'success');
       };
     }
 
-    // Generate a 4-second synthetic animated demo video using Canvas + MediaRecorder
     function generateSampleVideo() {
-      showToast('Generating 4s demo video...', 'info');
+      showToast('Generating 4-second synthetic test video...', 'info');
       const c = document.createElement('canvas');
       c.width = 854;
       c.height = 480;
@@ -1465,33 +1854,39 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
-        handleVideoFile(new File([blob], 'demo-motion-clip.webm', { type: 'video/webm' }));
+        handleVideoFile(new File([blob], 'demo-test-pattern.webm', { type: 'video/webm' }));
       };
 
       recorder.start();
       let frame = 0;
-      const totalFrames = 120; // 4 sec @ 30fps
+      const totalFrames = 120;
       const interval = setInterval(() => {
         const t = frame / totalFrames;
-        const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
-        grad.addColorStop(0, `hsl(${240 + t * 80}, 70%, 25%)`);
-        grad.addColorStop(1, `hsl(${160 + t * 90}, 75%, 22%)`);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, c.width, c.height);
+        // Classic SMPTE-inspired retro color bars background
+        const bars = ['#C0C0C0', '#C0C000', '#00C0C0', '#00C000', '#C000C0', '#C00000', '#0000C0'];
+        const barW = c.width / bars.length;
+        bars.forEach((col, idx) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(idx * barW, 0, barW + 1, c.height);
+        });
 
-        // Moving orb
-        const ox = 150 + Math.sin(t * Math.PI * 2) * 280 + 270;
-        const oy = 240 + Math.cos(t * Math.PI * 4) * 90;
-        ctx.fillStyle = 'rgba(255,255,255,0.2)';
-        ctx.beginPath(); ctx.arc(ox, oy, 75, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(140, 150, 574, 180);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(140, 150, 574, 180);
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 36px Inter, sans-serif';
+        const ox = 200 + Math.sin(t * Math.PI * 2) * 180 + 220;
+        ctx.fillStyle = '#FFFF00';
+        ctx.fillRect(ox - 12, 290, 24, 14);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px Tahoma, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('OmniConvert Video Studio', c.width / 2, 225);
-        ctx.font = '20px JetBrains Mono, monospace';
-        ctx.fillStyle = '#a5b4fc';
-        ctx.fillText(`Time: ${(t * 4).toFixed(2)}s / 4.00s`, c.width / 2, 270);
+        ctx.fillText('OmniConvert Video Studio 2003', c.width / 2, 215);
+        ctx.font = '18px Courier New, monospace';
+        ctx.fillStyle = '#00FF00';
+        ctx.fillText(`TIMECODE: 00:00:0${Math.floor(t * 4)}:${String(frame % 30).padStart(2, '0')}`, c.width / 2, 260);
 
         frame++;
         if (frame >= totalFrames) {
@@ -1517,8 +1912,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     function updateVideoPlayIcon() {
       const btn = document.getElementById('vid-play-btn');
       btn.innerHTML = vidPlayer.paused
-        ? `<i data-lucide="play" class="w-4 h-4"></i>`
-        : `<i data-lucide="pause" class="w-4 h-4"></i>`;
+        ? `<i data-lucide="play" class="w-3.5 h-3.5"></i> <span>Play</span>`
+        : `<i data-lucide="pause" class="w-3.5 h-3.5"></i> <span>Pause</span>`;
       lucide.createIcons();
     }
 
@@ -1558,15 +1953,9 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     function setVideoSpeed(spd) {
       vidState.speed = spd;
       vidPlayer.playbackRate = spd;
-      document.querySelectorAll('.vid-speed-btn').forEach(b => {
-        b.classList.remove('bg-violet-600', 'text-white');
-        b.classList.add('bg-slate-800', 'text-slate-300');
-      });
+      document.querySelectorAll('.vid-speed-btn').forEach(b => b.classList.remove('xp-btn-active'));
       const active = document.querySelector(`.vid-speed-btn[data-vspeed="${spd}"]`);
-      if (active) {
-        active.classList.remove('bg-slate-800', 'text-slate-300');
-        active.classList.add('bg-violet-600', 'text-white');
-      }
+      if (active) active.classList.add('xp-btn-active');
       updateVideoTrimUI();
     }
 
@@ -1596,15 +1985,9 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
     function setVideoCropRatio(mode) {
       vidState.cropMode = mode;
-      document.querySelectorAll('.vid-ratio-btn').forEach(b => {
-        b.classList.remove('bg-violet-600', 'text-white');
-        b.classList.add('bg-slate-800', 'text-slate-300');
-      });
+      document.querySelectorAll('.vid-ratio-btn').forEach(b => b.classList.remove('xp-btn-active'));
       const active = document.querySelector(`.vid-ratio-btn[data-vratio="${mode}"]`);
-      if (active) {
-        active.classList.remove('bg-slate-800', 'text-slate-300');
-        active.classList.add('bg-violet-600', 'text-white');
-      }
+      if (active) active.classList.add('xp-btn-active');
 
       if (mode === 'full') {
         vidState.cropAspect = null;
@@ -1669,18 +2052,17 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       const cw = vidState.crop.w * rect.dw;
       const ch = vidState.crop.h * rect.dh;
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
       ctx.fillRect(rect.dx, rect.dy, rect.dw, cy - rect.dy);
       ctx.fillRect(rect.dx, cy + ch, rect.dw, (rect.dy + rect.dh) - (cy + ch));
       ctx.fillRect(rect.dx, cy, cx - rect.dx, ch);
       ctx.fillRect(cx + cw, cy, (rect.dx + rect.dw) - (cx + cw), ch);
 
-      ctx.strokeStyle = '#a78bfa';
+      ctx.strokeStyle = '#FFFF00';
       ctx.lineWidth = 2;
       ctx.strokeRect(cx, cy, cw, ch);
     }
 
-    // Drag crop box on video overlay
     vidOverlay.addEventListener('mousedown', e => {
       if (!vidState.loaded || vidState.cropMode === 'full') return;
       const r = vidOverlay.getBoundingClientRect();
@@ -1748,7 +2130,6 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         return;
       }
 
-      // Real-time Canvas + MediaRecorder video re-encoding with audio capture
       const canvas = document.createElement('canvas');
       canvas.width = outW;
       canvas.height = outH;
@@ -1757,7 +2138,6 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       const canvasStream = canvas.captureStream(30);
       const muteAudio = document.getElementById('vid-mute').checked;
 
-      // Capture audio track if available and not muted
       if (!muteAudio && vidPlayer.captureStream) {
         try {
           const vidStream = vidPlayer.captureStream();
@@ -1782,7 +2162,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         triggerDownload(blob, `${baseName}-edited.${outExt}`);
         progressBox.classList.add('hidden');
         vidPlayer.pause();
-        showToast(`Exported ${outExt.toUpperCase()} video (${outW}×${outH})!`, 'success');
+        showToast(`Rendered ${outExt.toUpperCase()} video (${outW}×${outH})!`, 'success');
       };
 
       vidPlayer.pause();
@@ -1792,7 +2172,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
       await new Promise(r => { vidPlayer.onseeked = r; });
 
-      progressLabel.textContent = 'Recording & encoding video...';
+      progressLabel.textContent = 'Encoding video stream...';
       recorder.start();
       vidPlayer.play();
 
@@ -1813,9 +2193,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       requestAnimationFrame(drawFrame);
     }
 
-    // Pure-JS Animated GIF89a Frame Encoder (Zero external worker issues)
     async function exportAnimatedGif(sx, sy, sw, sh, outW, outH, baseName, progressBox, progressBar, progressPct, progressLabel) {
-      progressLabel.textContent = 'Capturing frames for GIF...';
+      progressLabel.textContent = 'Capturing frames for GIF89a...';
       const maxGifW = Math.min(outW, 480);
       const gifH = Math.round(maxGifW * (outH / outW));
       const canvas = document.createElement('canvas');
@@ -1839,16 +2218,15 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         progressPct.textContent = pct + '%';
       }
 
-      progressLabel.textContent = 'Encoding GIF89a binary...';
+      progressLabel.textContent = 'Compressing GIF89a LZW...';
       const gifBlob = buildSimpleGif89a(frames, maxGifW, gifH, Math.round(100 / fps));
       progressBar.style.width = '100%';
       progressPct.textContent = '100%';
       triggerDownload(gifBlob, `${baseName}-animated.gif`);
       setTimeout(() => progressBox.classList.add('hidden'), 600);
-      showToast('Exported Animated GIF!', 'success');
+      showToast('Saved Animated GIF89a file!', 'success');
     }
 
-    // Minimalist GIF89a LZW encoder using a 216-color web-safe palette
     function buildSimpleGif89a(frames, width, height, delayCs) {
       const bytes = [];
       const writeStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
@@ -1857,9 +2235,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       writeStr('GIF89a');
       writeU16(width);
       writeU16(height);
-      bytes.push(0xF7, 0, 0); // Global color table 256 colors
+      bytes.push(0xF7, 0, 0);
 
-      // Build 256-entry RGB 6x6x6 + grayscale palette
       for (let r = 0; r < 6; r++) {
         for (let g = 0; g < 6; g++) {
           for (let b = 0; b < 6; b++) {
@@ -1872,24 +2249,20 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         bytes.push(gray, gray, gray);
       }
 
-      // Netscape 2.0 loop extension
       bytes.push(0x21, 0xFF, 0x0B);
       writeStr('NETSCAPE2.0');
       bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
 
       for (const frame of frames) {
-        // Graphic Control Extension
         bytes.push(0x21, 0xF9, 0x04, 0x00);
         writeU16(delayCs);
         bytes.push(0x00, 0x00);
 
-        // Image Descriptor
         bytes.push(0x2C);
         writeU16(0); writeU16(0);
         writeU16(width); writeU16(height);
         bytes.push(0x00);
 
-        // Map pixels to palette indices
         const data = frame.data;
         const indexed = new Uint8Array(width * height);
         for (let i = 0, p = 0; i < data.length; i += 4, p++) {
@@ -1899,7 +2272,6 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
           indexed[p] = r * 36 + g * 6 + b;
         }
 
-        // Uncompressed-style LZW stream with clear codes
         const minCodeSize = 8;
         bytes.push(minCodeSize);
         const lzwBytes = lzwEncode(indexed, minCodeSize);
@@ -1911,7 +2283,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         bytes.push(0x00);
       }
 
-      bytes.push(0x3B); // GIF Trailer
+      bytes.push(0x3B);
       return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
     }
 
@@ -1973,19 +2345,18 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       trimStart: 0,
       trimEnd: 0,
       sourceNode: null,
-      isPlaying: false,
-      playStartTime: 0
+      isPlaying: false
     };
 
     const audDropzone = document.getElementById('aud-dropzone');
     const audInput = document.getElementById('aud-input');
 
     audDropzone.addEventListener('click', () => audInput.click());
-    audDropzone.addEventListener('dragover', e => { e.preventDefault(); audDropzone.classList.add('border-emerald-500'); });
-    audDropzone.addEventListener('dragleave', () => audDropzone.classList.remove('border-emerald-500'));
+    audDropzone.addEventListener('dragover', e => { e.preventDefault(); audDropzone.style.backgroundColor = '#FFFFE1'; });
+    audDropzone.addEventListener('dragleave', () => { audDropzone.style.backgroundColor = ''; });
     audDropzone.addEventListener('drop', e => {
       e.preventDefault();
-      audDropzone.classList.remove('border-emerald-500');
+      audDropzone.style.backgroundColor = '';
       if (e.dataTransfer.files[0]) handleAudioFile(e.dataTransfer.files[0]);
     });
     audInput.addEventListener('change', e => {
@@ -1994,7 +2365,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
     async function handleAudioFile(file) {
       try {
-        showToast('Decoding audio waveform...', 'info');
+        showToast('Decoding PCM audio waveform...', 'info');
         if (!audState.ctx) audState.ctx = new (window.AudioContext || window.webkitAudioContext)();
         const arrayBuffer = await file.arrayBuffer();
         const audioBuffer = await audState.ctx.decodeAudioData(arrayBuffer);
@@ -2022,20 +2393,19 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
         updateAudioTrimUI();
         drawAudioWaveform();
-        showToast('Audio decoded & ready!', 'success');
+        showToast(`Loaded audio track: ${file.name}`, 'success');
       } catch (err) {
         console.error(err);
-        showToast('Unable to decode audio track from this file.', 'error');
+        showToast('Error: Could not decode audio stream from file.', 'error');
       }
     }
 
-    // Generate a 5-second warm synthesizer chord sample
     function generateSampleAudio() {
       if (!audState.ctx) audState.ctx = new (window.AudioContext || window.webkitAudioContext)();
       const sr = audState.ctx.sampleRate;
       const duration = 5;
       const buf = audState.ctx.createBuffer(2, sr * duration, sr);
-      const freqs = [261.63, 329.63, 392.00, 493.88]; // Cmaj7
+      const freqs = [261.63, 329.63, 392.00, 493.88];
 
       for (let ch = 0; ch < 2; ch++) {
         const data = buf.getChannelData(ch);
@@ -2064,8 +2434,18 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       const w = canvas.width;
       const h = canvas.height;
 
-      ctx.fillStyle = '#070b14';
+      // Classic Sound Recorder / Winamp dark CRT oscilloscope grid
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#003300';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 25) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 20) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
 
       const data = audState.buffer.getChannelData(0);
       const step = Math.ceil(data.length / w);
@@ -2085,7 +2465,6 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         const timeAtX = (x / w) * dur;
         const inSelection = timeAtX >= audState.trimStart && timeAtX <= audState.trimEnd;
 
-        // Visual envelope preview
         let env = gain;
         if (inSelection) {
           const relT = timeAtX - audState.trimStart;
@@ -2097,18 +2476,18 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         const y1 = Math.max(2, mid + min * mid * 0.85 * env);
         const y2 = Math.min(h - 2, mid + max * mid * 0.85 * env);
 
-        ctx.fillStyle = inSelection ? '#10b981' : '#334155';
+        ctx.fillStyle = inSelection ? '#00FF00' : '#006600';
         ctx.fillRect(x, y1, 1.5, Math.max(2, y2 - y1));
       }
 
-      // Draw trim start/end markers
+      // Trim selection markers
       const sx = (audState.trimStart / dur) * w;
       const ex = (audState.trimEnd / dur) * w;
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+      ctx.fillStyle = 'rgba(0, 255, 0, 0.12)';
       ctx.fillRect(sx, 0, ex - sx, h);
 
-      ctx.strokeStyle = '#34d399';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#FFFF00';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
       ctx.moveTo(ex, 0); ctx.lineTo(ex, h);
@@ -2237,8 +2616,8 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     function updateAudioPlayBtn() {
       const btn = document.getElementById('aud-play-btn');
       btn.innerHTML = audState.isPlaying
-        ? `<i data-lucide="pause" class="w-4 h-4"></i>`
-        : `<i data-lucide="play" class="w-4 h-4"></i>`;
+        ? `<i data-lucide="pause" class="w-3.5 h-3.5"></i> <span>Pause</span>`
+        : `<i data-lucide="play" class="w-3.5 h-3.5"></i> <span>Play</span>`;
       lucide.createIcons();
     }
 
@@ -2251,27 +2630,26 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       if (!audState.buffer) return;
       const fmt = document.getElementById('aud-format').value;
       const baseName = audState.fileName.replace(/\.[^/.]+$/, '');
-      showToast(`Rendering ${fmt.toUpperCase()} audio...`, 'info');
+      showToast(`Encoding ${fmt.toUpperCase()} audio stream...`, 'info');
 
       const renderedBuf = await renderProcessedAudioBuffer();
 
       if (fmt === 'wav') {
         const blob = audioBufferToWavBlob(renderedBuf);
         triggerDownload(blob, `${baseName}-edited.wav`);
-        showToast('Exported 16-bit WAV audio!', 'success');
+        showToast('Saved 16-bit PCM WAV file!', 'success');
       } else if (fmt === 'mp3') {
         const kbps = parseInt(document.getElementById('aud-bitrate').value);
         const mp3Blob = audioBufferToMp3Blob(renderedBuf, kbps);
         triggerDownload(mp3Blob, `${baseName}-edited.mp3`);
-        showToast(`Exported ${kbps}kbps MP3 audio!`, 'success');
+        showToast(`Saved ${kbps}kbps MP3 file!`, 'success');
       } else if (fmt === 'ogg') {
         const oggBlob = await audioBufferToOggBlob(renderedBuf);
         triggerDownload(oggBlob, `${baseName}-edited.ogg`);
-        showToast('Exported OGG/Opus audio!', 'success');
+        showToast('Saved OGG audio file!', 'success');
       }
     }
 
-    // Standard 16-bit PCM WAV Encoder
     function audioBufferToWavBlob(buffer) {
       const numCh = buffer.numberOfChannels;
       const sampleRate = buffer.sampleRate;
@@ -2288,7 +2666,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
+      view.setUint16(20, 1, true);
       view.setUint16(22, numCh, true);
       view.setUint32(24, sampleRate, true);
       view.setUint32(28, byteRate, true);
@@ -2308,7 +2686,6 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       return new Blob([out], { type: 'audio/wav' });
     }
 
-    // LameJS MP3 Encoder
     function audioBufferToMp3Blob(buffer, kbps) {
       const channels = Math.min(2, buffer.numberOfChannels);
       const mp3encoder = new lamejs.Mp3Encoder(channels, buffer.sampleRate, kbps);
@@ -2390,7 +2767,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       reader.onload = ev => {
         document.getElementById('txt-input-area').value = ev.target.result;
         convertTextContent();
-        showToast(`Loaded ${file.name}`, 'success');
+        showToast(`Loaded text file: ${file.name}`, 'success');
       };
       reader.readAsText(file);
     }
@@ -2398,17 +2775,17 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
     function loadTextSample() {
       const inFmt = document.getElementById('txt-in-fmt').value;
       const samples = {
-        markdown: `# Project Roadmap 2026\n\n- **Phase 1**: Client-side Media Engine\n- **Phase 2**: Offline PWA Support\n\n> Built for speed & privacy.`,
+        markdown: `# System Specification 2003\n\n- **Engine**: Client-Side HTML5 Media Suite\n- **Host**: GitHub Pages Static Hosting\n\n> Zero server uploads required.`,
         json: JSON.stringify([
-          { id: 1, name: "OmniConvert", category: "Media Suite", clientSide: true },
-          { id: 2, name: "GitHub Pages", category: "Static Host", clientSide: true }
+          { id: 1, name: "OmniConvert 2003", os: "Windows XP", clientSide: true },
+          { id: 2, name: "GitHub Pages", os: "Web Browser", clientSide: true }
         ], null, 2),
-        csv: `id,name,category,clientSide\n1,OmniConvert,Media Suite,true\n2,GitHub Pages,Static Host,true`,
-        yaml: `app: OmniConvert Studio\nversion: 2.0\nfeatures:\n  - Image Crop\n  - Video Trim\n  - Audio DSP`,
-        xml: `<studio>\n  <name>OmniConvert</name>\n  <privacy>100% Local</privacy>\n</studio>`,
-        html: `<h1>Hello World</h1>\n<p>Converted cleanly from <strong>HTML</strong>.</p>`,
-        plain: `Simple plain text note ready for encoding or PDF export.`,
-        base64: `T21uaUNvbnZlcnQgU3R1ZGlvIC0gMTAwJSBDbGllbnQtU2lkZQ==`
+        csv: `id,name,os,clientSide\n1,OmniConvert 2003,Windows XP,true\n2,GitHub Pages,Web Browser,true`,
+        yaml: `app: OmniConvert Studio 2003\nbuild: 2600\nmodules:\n  - Image Crop & Scale\n  - Video Trim & Filter\n  - Audio Waveform DSP`,
+        xml: `<studio>\n  <name>OmniConvert 2003</name>\n  <privacy>100% Local</privacy>\n</studio>`,
+        html: `<h1>Hello World 2003</h1>\n<p>Converted cleanly from <strong>HTML</strong>.</p>`,
+        plain: `Simple plain text note ready for Base64 encoding or Acrobat PDF export.`,
+        base64: `T21uaUNvbnZlcnQgU3R1ZGlvIDIwMDMgLSAxMDAlIENsaWVudC1TaWRl`
       };
       document.getElementById('txt-input-area').value = samples[inFmt] || samples.markdown;
       convertTextContent();
@@ -2433,20 +2810,15 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       try {
         let result = '';
 
-        // 1. Direct Base64 Handling
         if (outFmt === 'base64') {
           result = btoa(unescape(encodeURIComponent(input)));
         } else if (inFmt === 'base64') {
           const decoded = decodeURIComponent(escape(atob(input.trim())));
           result = outFmt === 'html' ? marked.parse(decoded) : decoded;
-        }
-        // 2. Structured Data Conversions (JSON <-> CSV <-> YAML <-> XML)
-        else if (['json', 'csv', 'yaml', 'xml'].includes(inFmt) && ['json', 'csv', 'yaml', 'xml'].includes(outFmt)) {
+        } else if (['json', 'csv', 'yaml', 'xml'].includes(inFmt) && ['json', 'csv', 'yaml', 'xml'].includes(outFmt)) {
           const dataObj = parseStructuredData(input, inFmt);
           result = serializeStructuredData(dataObj, outFmt);
-        }
-        // 3. Markup / Document Conversions (Markdown <-> HTML <-> Plain <-> PDF)
-        else {
+        } else {
           let htmlContent = '';
           if (inFmt === 'markdown') htmlContent = marked.parse(input);
           else if (inFmt === 'html') htmlContent = input;
@@ -2471,12 +2843,12 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
 
         outArea.value = result;
         updateTextStats(result, 'txt-out-stats');
-        statusBadge.textContent = 'Valid Conversion';
-        statusBadge.className = 'text-emerald-400';
+        statusBadge.textContent = 'OK - Valid';
+        statusBadge.className = 'font-bold text-[#008000]';
       } catch (err) {
         outArea.value = `Conversion Error: ${err.message}`;
-        statusBadge.textContent = 'Syntax Error';
-        statusBadge.className = 'text-rose-400';
+        statusBadge.textContent = 'ERR - Invalid Syntax';
+        statusBadge.className = 'font-bold text-[#CC0000]';
       }
     }
 
@@ -2563,7 +2935,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       const outArea = document.getElementById('txt-output-area');
       outArea.select();
       document.execCommand('copy');
-      showToast('Copied output to clipboard!', 'success');
+      showToast('Copied converted text to Windows Clipboard!', 'success');
     }
 
     function downloadConvertedText() {
@@ -2577,7 +2949,7 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
         doc.setFontSize(11);
         doc.text(lines, 15, 20);
         doc.save('omniconvert-document.pdf');
-        showToast('Exported PDF document!', 'success');
+        showToast('Saved Acrobat PDF document!', 'success');
         return;
       }
 
@@ -2588,15 +2960,13 @@ Convert **Markdown**, **HTML**, **JSON**, **CSV**, **YAML**, **XML**, **Base64**
       const ext = extMap[outFmt] || 'txt';
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       triggerDownload(blob, `omniconvert-output.${ext}`);
-      showToast(`Downloaded .${ext} file!`, 'success');
+      showToast(`Saved .${ext} file!`, 'success');
     }
 
-    // Initialize default text conversion on page load
     window.addEventListener('DOMContentLoaded', () => {
       convertTextContent();
     });
 
-    // Responsive redraw on window resize
     window.addEventListener('resize', () => {
       if (imgState.image) renderImageCropCanvas();
       if (vidState.loaded) renderVideoCropOverlay();
